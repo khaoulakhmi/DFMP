@@ -49,6 +49,8 @@ export interface TableProps<T> {
     isError?:       boolean
     onRetry?:       () => void
     searchable?:    boolean
+    // Defaults to the generic "Search..." text.
+    searchPlaceholder?: string
     // Client mode only: which fields the local search looks at.
     searchKeys?:    (keyof T)[]
     // Client mode only: rows per page.
