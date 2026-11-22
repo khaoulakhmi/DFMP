@@ -5,6 +5,7 @@ import {
     notFoundError,
 } from "../../utils/AppError";
 import { runSerializableTransaction } from "../../utils/transaction";
+import { assertLotsHaveNoMarkets } from "../market/market.rules";
 import type { Prisma } from "../../generated/prisma/client";
 import type { LotListQuery } from "./lot.validation";
 import { pageToSkip, paginate } from "../../utils/pagination";
@@ -28,11 +29,17 @@ export const LotService = {
             // First check the record being updated.
             const lot = await tx.lot.findUnique({
                 where: { id: lotId },
-                select: { id: true },
+                select: { id: true, specificationsId: true },
             });
 
             if (!lot) {
                 throw notFoundError("Lot");
+            }
+
+            // Removing the Cahier de Charge would leave this Lot's Markets without one.
+            // Re-sending null for a Lot that has none is a no-op and stays allowed.
+            if (lotData.specificationsId === null && lot.specificationsId !== null) {
+                await assertLotsHaveNoMarkets(tx, [lotId]);
             }
 
             // Check a new designation, if supplied.
