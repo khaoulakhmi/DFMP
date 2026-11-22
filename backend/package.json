@@ -9,7 +9,11 @@
     "type-check": "prisma generate && tsc --noEmit",
     "dev": "ts-node-dev --respawn --transpile-only ./src/server.ts",
     "lint": "eslint .",
-    "test:pagination": "tsx --test tests/pagination.test.ts"
+    "test:pagination": "tsx --test tests/pagination.test.ts",
+    "test:market-rules": "tsx --test tests/market-rules.test.ts",
+    "test:market-specification": "tsx --test tests/market-specification.test.ts",
+    "test:market-lifecycle": "tsx --test tests/market-lifecycle.test.ts",
+    "test:market-renewal": "tsx --test tests/market-renewal.test.ts"
   },
   "keywords": [],
   "author": "",
