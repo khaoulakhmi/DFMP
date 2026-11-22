@@ -73,5 +73,11 @@ export const useNavItems = () => {
       path: "/reports",
       allowedRoles: [Role.ADMIN, Role.FINANCE, Role.ACCOUNTANT],
     },
+    {
+      label: "markets",
+      icon: <MdBusinessCenter />,
+      path: "/markets",
+      allowedRoles: [Role.ADMIN, Role.SALES],
+    }
   ]
 }
