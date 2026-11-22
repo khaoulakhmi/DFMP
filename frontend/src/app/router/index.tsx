@@ -28,6 +28,10 @@ import DashboardLayout from "@/layouts/DashboardLayout"
 import RootLayout from "@/layouts/RootLayout"
 import { Role } from "@/shared/types/user.type"
 import CreateProductPage from "@/features/product/components/createProduct"
+import MarketsPage from "@/features/market"
+import CreateMarketPage from "@/features/market/components/createMarketPage"
+import MarketDetailPage from "@/features/market/components/MarketDetailPage"
+import ReplaceMarketPage from "@/features/market/components/ReplaceMarketPage"
 // import CreateProductPage from "@/features/product/components/createProductPage"
 
 const paths = {
@@ -51,11 +55,16 @@ const paths = {
     specifications: "/specifications",
     specificationCreate: "create",
     specificationDetails: ":id",
+    markets: "/markets",
+    marketDetails: "/markets/:id",
+    marketCreate: "/markets/create",
+    marketReplace: "/markets/:id/replace",
 } as const
 
 const adminOnly = [Role.ADMIN]
 const adminAndSales = [Role.ADMIN, Role.SALES]
 const adminFinanceAndAccounting = [Role.ADMIN, Role.FINANCE, Role.ACCOUNTANT]
+// const adminAndAccounting = [Role.ADMIN, Role.ACCOUNTANT]
 
 const guestRoutes: RouteObject[] = [
     {
@@ -97,6 +106,10 @@ const salesRoutes: RouteObject = {
         { path: paths.productCreate, element: <CreateProductPage/>},
         { path: paths.productDetails, element: <ProductDetailPage /> },
         { path: paths.productEdit, element: <EditProductPage /> },
+        { path: paths.markets, element: <MarketsPage /> },
+        { path: paths.marketDetails, element: <MarketDetailPage /> },
+        { path: paths.marketCreate, element: <CreateMarketPage /> },
+        { path: paths.marketReplace, element: <ReplaceMarketPage /> },
     ],
 }
 
