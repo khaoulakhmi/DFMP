@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNavigation"
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useI18n } from "@/shared/i18n/useI18n"
-import { useCreateMarket } from "../hooks/useMarketQueries"
+import { useCreateMarket } from "@/shared/hooks/useMarketQueries"
 import MarketForm from "./form/MarketForm"
 import { emptyMarketForm, toCreateMarketPayload } from "./form/marketForm.types"
 
