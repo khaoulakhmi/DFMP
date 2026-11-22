@@ -205,6 +205,19 @@ model Market {
   visaNumberCF    String?   // N° visa C.F. (Contrôle Financier)
   visaDateCF      DateTime? // Date visa C.F.
 
+  // Contract period. Nullable only for markets created before it existed;
+  // the API requires both for new markets. endDate is the last day covered
+  // and moves forward with each renewal (history in MarketRenewal).
+  startDate       DateTime?
+  endDate         DateTime?
+
+  // Replacement: a new deal (other provider) that follows this one.
+  // Unique, so a market has at most one replacement.
+  predecessorMarketId Int?    @unique
+  predecessor     Market?   @relation("MarketReplacement", fields: [predecessorMarketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  successor       Market?   @relation("MarketReplacement")
+
+  renewals        MarketRenewal[]
   invoices        Invoice[]
   status          DealStatus @default(PENDING)
   createdAt       DateTime   @default(now())
@@ -212,6 +225,22 @@ model Market {
 
   @@index([providerId])
   @@index([lotId])
+}
+
+// One extension of a market's end date, same provider (renouvellement / avenant).
+model MarketRenewal {
+  id              Int       @id @default(autoincrement())
+  marketId        Int
+  market          Market    @relation(fields: [marketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  previousEndDate DateTime
+  newEndDate      DateTime
+  // Set when the extension was entered in months; null when a new end date was entered.
+  extensionMonths Int?
+  reference       String?   // e.g. avenant number
+  decisionDate    DateTime?
+  createdAt       DateTime  @default(now()) // date the renewal was recorded
+
+  @@index([marketId])
 }
 
 model Invoice {
