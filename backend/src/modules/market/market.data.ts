@@ -1,6 +1,6 @@
 import type { UpdateMarketDTO } from "./market.types";
 
-const toDate = (value: string | Date): Date =>
+export const toDate = (value: string | Date): Date =>
     value instanceof Date ? value : new Date(value);
 
 const toNullableDate = (value: string | Date | null): Date | null =>
@@ -41,5 +41,13 @@ export const toMarketUpdateData = (data: UpdateMarketDTO) => ({
 
     ...(data.visaDateCF !== undefined && {
         visaDateCF: toNullableDate(data.visaDateCF),
+    }),
+
+    ...(data.startDate !== undefined && {
+        startDate: toDate(data.startDate),
+    }),
+
+    ...(data.endDate !== undefined && {
+        endDate: toDate(data.endDate),
     }),
 });

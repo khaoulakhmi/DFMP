@@ -22,29 +22,78 @@ const dateSchema = z.union([
 const optionalDate = dateSchema.nullable().optional();
 const optionalText = z.string().trim().min(1).nullable().optional();
 
-const marketBodySchema = z.object({
+const toTime = (value: string | Date) => (value instanceof Date ? value : new Date(value)).getTime();
+
+// endDate is the last day covered and must come after startDate.
+const periodOrder = {
+    check: (body: { startDate?: string | Date | undefined; endDate?: string | Date | undefined }) =>
+        body.startDate === undefined || body.endDate === undefined || toTime(body.endDate) > toTime(body.startDate),
+    message: { message: "endDate must be after startDate", path: ["endDate"] },
+};
+
+// Fields shared by create and replacement (the replacement inherits the lot).
+const contractFields = {
     marketNumber: z.string().trim().min(1, "Market number is required"),
     providerId: cuidParamSchema,
-    lotId: intIdSchema,
     date: dateSchema,
+    startDate: dateSchema,
+    endDate: dateSchema,
 
     depositDate: optionalDate,
     visaNumberCM: optionalText,
     visaDateCM: optionalDate,
     visaNumberCF: optionalText,
     visaDateCF: optionalDate,
-}).strict();
+};
 
 export const createMarketSchema = z.object({
-    body: marketBodySchema,
+    body: z.object({ ...contractFields, lotId: intIdSchema })
+        .strict()
+        .refine(periodOrder.check, periodOrder.message),
 });
 
 export const updateMarketSchema = z.object({
     params: intIdParams,
-    body: marketBodySchema.partial().refine(
-        body => Object.values(body).some(value => value !== undefined),
-        { message: "Provide at least one field to update" },
+    body: z.object({ ...contractFields, lotId: intIdSchema })
+        .partial()
+        .strict()
+        .refine(
+            body => Object.values(body).some(value => value !== undefined),
+            { message: "Provide at least one field to update" },
+        )
+        .refine(periodOrder.check, periodOrder.message),
+});
+
+// POST /markets/:id/replacement — a new Market (other provider) on the same lot.
+export const replaceMarketSchema = z.object({
+    params: intIdParams,
+    body: z.object(contractFields)
+        .strict()
+        .refine(periodOrder.check, periodOrder.message),
+});
+
+// POST /markets/:id/renewals — extend the end date, same provider.
+export const renewMarketSchema = z.object({
+    params: intIdParams,
+    body: z.object({
+        // The end date the client saw; a mismatch means someone renewed meanwhile.
+        currentEndDate: dateSchema,
+        extensionMonths: z.number().int().min(1).max(120).optional(),
+        newEndDate: dateSchema.optional(),
+        reference: z.string().trim().min(1).max(100).nullable().optional(),
+        decisionDate: optionalDate,
+    }).strict().refine(
+        body => (body.extensionMonths === undefined) !== (body.newEndDate === undefined),
+        { message: "Provide either extensionMonths or newEndDate", path: ["extensionMonths"] },
     ),
+});
+
+// PUT /markets/:id/contract-period — record the period of a Market that has none.
+export const contractPeriodSchema = z.object({
+    params: intIdParams,
+    body: z.object({ startDate: dateSchema, endDate: dateSchema })
+        .strict()
+        .refine(periodOrder.check, periodOrder.message),
 });
 
 export const marketIdSchema = intIdParamsSchema;

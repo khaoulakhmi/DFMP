@@ -5,9 +5,12 @@ import { authorize } from "../../middlewares/role.middleware";
 import { validate } from "../../middlewares/validate.middleware";
 import { MarketController } from "./market.controller";
 import {
+    contractPeriodSchema,
     createMarketSchema,
     getMarketsSchema,
     marketIdSchema,
+    renewMarketSchema,
+    replaceMarketSchema,
     updateMarketSchema,
     updateMarketStatusSchema,
 } from "./market.validation";
@@ -47,6 +50,30 @@ marketRouter.post(
     canManageMarkets,
     validate(createMarketSchema),
     MarketController.createMarket,
+);
+
+// Same provider, later end date; recorded in the renewal history.
+marketRouter.post(
+    "/:id/renewals",
+    canManageMarkets,
+    validate(renewMarketSchema),
+    MarketController.renewMarket,
+);
+
+// New Market with another provider, linked to this one.
+marketRouter.post(
+    "/:id/replacement",
+    canManageMarkets,
+    validate(replaceMarketSchema),
+    MarketController.replaceMarket,
+);
+
+// One-time entry of the contract period for Markets created without one.
+marketRouter.put(
+    "/:id/contract-period",
+    canManageMarkets,
+    validate(contractPeriodSchema),
+    MarketController.setContractPeriod,
 );
 
 marketRouter.patch(

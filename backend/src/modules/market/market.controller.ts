@@ -96,6 +96,51 @@ export const MarketController = {
         }
     },
 
+    async renewMarket(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const market = await MarketService.renewMarket(id, req.body);
+
+            res.status(201).json(market);
+        } catch (error: unknown) {
+            next(mapPrismaError(error, "update"));
+        }
+    },
+
+    async replaceMarket(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const market = await MarketService.replaceMarket(id, req.body);
+
+            res.status(201).json(market);
+        } catch (error: unknown) {
+            next(mapPrismaError(error, "create"));
+        }
+    },
+
+    async setContractPeriod(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const market = await MarketService.setContractPeriod(id, req.body);
+
+            res.status(200).json(market);
+        } catch (error: unknown) {
+            next(mapPrismaError(error, "update"));
+        }
+    },
+
     async deleteMarket(
         req: Request,
         res: Response,
