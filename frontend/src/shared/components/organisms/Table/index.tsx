@@ -24,6 +24,7 @@ const Table = <T extends Record<string, unknown>>({
     isError      = false,
     onRetry,
     searchable   = false,
+    searchPlaceholder,
     searchKeys   = [],
     pageSize     = 10,
     server,
@@ -206,6 +207,7 @@ const Table = <T extends Record<string, unknown>>({
                 search={search}
                 searchValue={searchInputValue}
                 searchable={searchable}
+                {...(searchPlaceholder !== undefined && { searchPlaceholder })}
                 selectedRows={selectedRows}
                 filters={filters}
                 onClearSelect={clearSelection}

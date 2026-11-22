@@ -13,6 +13,7 @@ interface TableToolbarProps<T> {
     // What is typed in the box; can run ahead of `search` while debouncing.
     searchValue?:   string
     searchable:     boolean
+    searchPlaceholder?: string
     filters?:       ReactNode
     selectedRows:   T[]
     actions?:       TableAction<T>[]    // 👈 ? instead of no ?
@@ -26,6 +27,7 @@ const TableToolbar = <T extends Record<string, unknown>>({
     search,
     searchValue,
     searchable,
+    searchPlaceholder,
     filters,
     selectedRows,
     actions,
@@ -124,10 +126,10 @@ const TableToolbar = <T extends Record<string, unknown>>({
                         {searchable && (
                             <Box w={{ base: "full", sm: "64" }}>
                                 <TextField
-                                    placeholder={t("common.searchPlaceholder")}
+                                    placeholder={searchPlaceholder ?? t("common.searchPlaceholder")}
                                     value={searchValue ?? search}
                                     onChange={onChange}
-                                    aria-label={t("common.searchPlaceholder")}
+                                    aria-label={searchPlaceholder ?? t("common.searchPlaceholder")}
                                 />
                             </Box>
                         )}
