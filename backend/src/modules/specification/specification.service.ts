@@ -6,6 +6,7 @@ import {
     notFoundError,
 } from "../../utils/AppError";
 import { runSerializableTransaction } from "../../utils/transaction";
+import { assertLotsHaveNoMarkets } from "../market/market.rules";
 import type { Prisma } from "../../generated/prisma/client";
 import { pageToSkip, paginate } from "../../utils/pagination";
 import type { SpecificationListQuery } from "./specification.validation";
@@ -171,6 +172,14 @@ export const SpecificationService = {
                 if (count !== ids.length) {
                     throw invalidReferenceError();
                 }
+
+                // `set` detaches every Lot left out of the list; none of them may have Markets.
+                const detached = await tx.lot.findMany({
+                    where: { specificationsId: id, id: { notIn: ids } },
+                    select: { id: true },
+                });
+
+                await assertLotsHaveNoMarkets(tx, detached.map(lot => lot.id));
             }
 
             const tendering = tenderingData(data.tendering);
