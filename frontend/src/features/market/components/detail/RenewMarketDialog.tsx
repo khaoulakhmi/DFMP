@@ -8,7 +8,7 @@ import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Market, RenewMarketDTO } from "@/shared/types/market.types"
 import { getApiErrorCode } from "@/shared/utils/apiError"
-import { useRenewMarket } from "../../hooks/useMarketQueries"
+import { useRenewMarket } from "@/shared/hooks/useMarketQueries"
 import { addMonthsToDay, formatDuration, formatMarketDate, marketErrorKey, toIsoDay } from "../../market.utils"
 import { InfoRow } from "./DetailCard"
 

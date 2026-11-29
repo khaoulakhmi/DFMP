@@ -5,7 +5,7 @@ import Modal from "@/shared/components/molecules/modal"
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Market } from "@/shared/types/market.types"
-import { useSetContractPeriod } from "../../hooks/useMarketQueries"
+import { useSetContractPeriod } from "@/shared/hooks/useMarketQueries"
 import { formatDuration, marketErrorKey } from "../../market.utils"
 
 type Props = {

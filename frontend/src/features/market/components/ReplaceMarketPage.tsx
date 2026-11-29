@@ -6,7 +6,7 @@ import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNaviga
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useI18n } from "@/shared/i18n/useI18n"
 import { isNotFoundError } from "@/shared/utils/apiError"
-import { useCanManageMarkets, useMarketDetail, useMarketLot, useReplaceMarket } from "../hooks/useMarketQueries"
+import { useCanManageMarkets, useMarketDetail, useMarketLot, useReplaceMarket } from "@/shared/hooks/useMarketQueries"
 import { formatMarketDate } from "../market.utils"
 import { InfoRow } from "./detail/DetailCard"
 import MarketStatusBadge from "./MarketStatusBadge"

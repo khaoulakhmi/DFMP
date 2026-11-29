@@ -2,7 +2,7 @@ import { Link, Text } from "@chakra-ui/react"
 import { Link as RouterLink } from "react-router-dom"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Market } from "@/shared/types/market.types"
-import { useHasRole, useMarketLot } from "../../hooks/useMarketQueries"
+import { useHasRole, useMarketLot } from "@/shared/hooks/useMarketQueries"
 import { formatAmount, SPECIFICATION_VIEWER_ROLES, specificationLabel } from "../../market.utils"
 import { DetailCard, InfoRow, InlineError } from "./DetailCard"
 

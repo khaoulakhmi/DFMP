@@ -1,7 +1,7 @@
 import { Box, Flex, Text } from "@chakra-ui/react"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Market } from "@/shared/types/market.types"
-import { useMarketProvider } from "../../hooks/useMarketQueries"
+import { useMarketProvider } from "@/shared/hooks/useMarketQueries"
 import { DetailCard, InfoRow, InlineError } from "./DetailCard"
 
 const legalForms = new Set(["SARL", "EURL", "SNC", "SPA", "SA", "ETS", "EPE", "EPIC"])
