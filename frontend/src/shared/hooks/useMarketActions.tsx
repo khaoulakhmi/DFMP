@@ -5,7 +5,7 @@ import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { TranslationKey } from "@/shared/i18n/translations"
 import type { Market } from "@/shared/types/market.types"
-import { marketErrorKey } from "../market.utils"
+import { marketErrorKey } from "@/features/market/market.utils"
 import { useDeleteMarket, useUpdateMarketStatus } from "./useMarketQueries"
 
 export type MarketAction = "approve" | "reject" | "delete"

@@ -4,7 +4,7 @@ import { useI18n } from "@/shared/i18n/useI18n"
 import type { Market } from "@/shared/types/market.types"
 import { MAX_PAGE_SIZE } from "@/shared/types/pagination.types"
 import { downloadCsv, toCsv, type CsvColumn } from "@/shared/utils/csv"
-import { formatMarketDate, lifecycleConfig, marketStatusConfig } from "../market.utils"
+import { formatMarketDate, lifecycleConfig, marketStatusConfig } from "@/features/market/market.utils"
 
 // Fetches every page that matches the search, filters and sort, one request
 // at a time. Any `page` / `pageSize` in `params` is ignored.

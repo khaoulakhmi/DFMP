@@ -12,7 +12,7 @@ import type {
     ReplaceMarketDTO,
 } from "@/shared/types/market.types"
 import type { Role } from "@/shared/types/user.type"
-import { MARKET_MANAGER_ROLES, MARKET_STATUSES } from "../market.utils"
+import { MARKET_MANAGER_ROLES, MARKET_STATUSES } from "@/features/market/market.utils"
 
 export const marketKeys = {
     all: ["markets"] as const,
