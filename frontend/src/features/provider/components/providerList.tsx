@@ -6,6 +6,7 @@ import type { Provider } from "@/shared/types/provider.types"
 import type { Column } from "@/shared/types/table.types"
 import { Box, HStack, Text, VStack } from "@chakra-ui/react"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import { useServerTable } from "@/shared/hooks/useServerTable"
 import { useNavigate } from "react-router-dom"
 import { useI18n } from "@/shared/i18n/useI18n"
@@ -208,6 +209,7 @@ const ProviderList = () => {
     const navigate = useNavigate()
     const queryClient = useQueryClient()
     const { t } = useI18n()
+    const canManage = useCanManageProcurement()
     const columns = createProviderColumns(t)
 
     const table = useServerTable<ProviderSortField>({ pageSize: 10 })
@@ -263,7 +265,8 @@ const ProviderList = () => {
     }
 
     const actions = [
-        {
+        // Read-only roles keep Export only.
+        ...(canManage ? [{
             label: t("providers.delete"),
             variant: "danger" as const,
             onClick: (rows: Provider[]) => {
@@ -273,7 +276,7 @@ const ProviderList = () => {
                     deleteMutation.mutate(rows)
                 }
             },
-        },
+        }] : []),
         {
             label: "Export",
             variant: "secondary" as const,
@@ -297,7 +300,7 @@ const ProviderList = () => {
             searchable
             server={table.tableState(providersQuery.data?.pagination, providersQuery.isFetching)}
             keyExtractor={(provider) => provider.id}
-            onEdit={handleEdit}
+            {...(canManage && { onEdit: handleEdit })}
             actions={actions}
         />
     )

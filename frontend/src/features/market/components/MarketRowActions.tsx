@@ -3,7 +3,7 @@ import { FiCheck, FiEdit2, FiEye, FiMoreHorizontal, FiTrash2, FiX } from "react-
 import { useNavigate } from "react-router-dom"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Market } from "@/shared/types/market.types"
-import type { MarketAction } from "../hooks/useMarketActions"
+import type { MarketAction } from "@/shared/hooks/useMarketActions"
 import { canDeleteMarket, isMarketPending } from "../market.utils"
 
 type Props = {

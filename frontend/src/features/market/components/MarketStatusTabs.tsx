@@ -1,7 +1,7 @@
 import { Box, chakra, HStack } from "@chakra-ui/react"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { MarketStatus } from "@/shared/types/market.types"
-import type { MarketCounts } from "../hooks/useMarketQueries"
+import type { MarketCounts } from "@/shared/hooks/useMarketQueries"
 import { MARKET_STATUSES, marketStatusConfig } from "../market.utils"
 
 type Props = {

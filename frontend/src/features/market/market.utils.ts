@@ -3,12 +3,12 @@ import type { TranslationKey } from "@/shared/i18n/translations"
 import { getApiErrorCode } from "@/shared/utils/apiError"
 import type { SpecificationSummary } from "@/shared/types/designation.types"
 import type { Market, MarketLifecycleStatus, MarketStatus } from "@/shared/types/market.types"
-import { Role } from "@/shared/types/user.type"
-
+import type { Role } from "@/shared/types/user.type"
+import { ALL_ROLES, PROCUREMENT_MANAGER_ROLES } from "@/shared/hooks/usePermissions"
 export const MARKET_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const satisfies readonly MarketStatus[]
 
 // Roles the backend lets create, edit, approve, reject and delete markets.
-export const MARKET_MANAGER_ROLES: readonly Role[] = [Role.ADMIN, Role.SALES]
+export const MARKET_MANAGER_ROLES: readonly Role[] = PROCUREMENT_MANAGER_ROLES
 
 export const marketStatusConfig: Record<MarketStatus, {
     label: TranslationKey
@@ -111,7 +111,7 @@ export const formatDuration = (
 }
 
 // Route `/specifications/:id` is limited to these roles in the router.
-export const SPECIFICATION_VIEWER_ROLES: readonly Role[] = [Role.ADMIN, Role.FINANCE, Role.ACCOUNTANT]
+export const SPECIFICATION_VIEWER_ROLES: readonly Role[] = ALL_ROLES
 
 // The backend only allows edit, delete, approve and reject while pending.
 export const isMarketPending = (market: Pick<Market, "status">) => market.status === "PENDING"

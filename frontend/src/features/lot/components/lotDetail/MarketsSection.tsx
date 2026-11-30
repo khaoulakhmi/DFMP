@@ -5,6 +5,7 @@ import { Box, Flex, HStack, Text } from "@chakra-ui/react"
 import { FiArrowUpRight, FiChevronRight, FiClipboard, FiPlus } from "react-icons/fi"
 import { useNavigate } from "react-router-dom"
 import { useI18n } from "@/shared/i18n/useI18n"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import { DetailSection } from "./lot-detail.components"
 import { formatShortDate } from "./lot-detail.types"
 
@@ -16,6 +17,7 @@ type Props = {
 const MarketsSection = ({ lot, marketCount }: Props) => {
     const navigate = useNavigate()
     const { t } = useI18n()
+    const canManage = useCanManageProcurement()
     // A market requires a lot linked to a Cahier de Charge.
     const canCreateMarket = Boolean(lot.specificationsId)
 
@@ -23,7 +25,7 @@ const MarketsSection = ({ lot, marketCount }: Props) => {
         <DetailSection
             title="Marches lies"
             icon={<FiClipboard />}
-            action={(
+            action={canManage && (
                 <Box w="44">
                     <Button
                         type="button"

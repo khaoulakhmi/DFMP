@@ -5,10 +5,12 @@ import { FiPlus } from "react-icons/fi"
 import { Outlet, useLocation, useNavigate } from "react-router-dom"
 import SpecificationList from "./components/SpecificationList"
 import { useI18n } from "@/shared/i18n/useI18n"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 
 const Specifications = () => {
     const { t } = useI18n()
     const navigate = useNavigate()
+    const canManage = useCanManageProcurement()
     const location = useLocation()
     const isNestedPage = location.pathname !== "/specifications"
 
@@ -37,11 +39,13 @@ const Specifications = () => {
                     <Text fontSize="lg" fontWeight="semibold" color="neutral.900">{t("specifications.title")}</Text>
                     <Text fontSize="sm" color="neutral.500">{t("specifications.description")}</Text>
                 </Box>
-                <Box w={{ base: "full", sm: "56" }}>
-                    <Button onClick={() => navigate("/specifications/create")}>
-                        <HStack justify="center" gap={2}><FiPlus /><Text>{t("specifications.add")}</Text></HStack>
-                    </Button>
-                </Box>
+                {canManage && (
+                    <Box w={{ base: "full", sm: "56" }}>
+                        <Button onClick={() => navigate("/specifications/create")}>
+                            <HStack justify="center" gap={2}><FiPlus /><Text>{t("specifications.add")}</Text></HStack>
+                        </Button>
+                    </Box>
+                )}
             </Flex>
 
             <SpecificationList />

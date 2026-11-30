@@ -6,6 +6,7 @@ import Badge from "@/shared/components/atoms/badge"
 import Modal from "@/shared/components/molecules/modal"
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Designation } from "@/shared/types/designation.types"
 import type { Lot } from "@/shared/types/lot.types"
@@ -168,6 +169,7 @@ const DesignationExplorer = () => {
     const navigate = useNavigate()
     const queryClient = useQueryClient()
     const { t } = useI18n()
+    const canManage = useCanManageProcurement()
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
     const [isCreateLotOpen, setIsCreateLotOpen] = useState(false)
     const [isCreateProductOpen, setIsCreateProductOpen] = useState(false)
@@ -323,7 +325,7 @@ const DesignationExplorer = () => {
                         icon={<FiGrid />}
                         title={designationTotal !== undefined ? `Designations (${designationTotal})` : "Designations"}
                         actionLabel="Add designation"
-                        onAdd={() => setIsCreateModalOpen(true)}
+                        {...(canManage && { onAdd: () => setIsCreateModalOpen(true) })}
                     />
 
                     <Flex align="center" gap={2} px={4} py={2} borderBottom="1px solid" borderColor="neutral.100">
@@ -387,38 +389,42 @@ const DesignationExplorer = () => {
                                         </Box>
 
                                         <HStack gap={1} flexShrink={0}>
-                                            <Box w="8">
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    aria-label={`Edit ${designation.name}`}
-                                                    title={`Edit ${designation.name}`}
-                                                    onClick={(event) => {
-                                                        event.stopPropagation()
-                                                        setEditingDesignation(designation)
-                                                    }}
-                                                >
-                                                    <FiEdit2 />
-                                                </Button>
-                                            </Box>
-                                            <Box w="8">
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    aria-label={`Delete ${designation.name}`}
-                                                    title={`Delete ${designation.name}`}
-                                                    onClick={(event) => {
-                                                        event.stopPropagation()
-                                                        setDeletingDesignation(designation)
-                                                    }}
-                                                >
-                                                    <Box color="error.600">
-                                                        <FiTrash2 />
+                                            {canManage && (
+                                                <>
+                                                    <Box w="8">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            aria-label={`Edit ${designation.name}`}
+                                                            title={`Edit ${designation.name}`}
+                                                            onClick={(event) => {
+                                                                event.stopPropagation()
+                                                                setEditingDesignation(designation)
+                                                            }}
+                                                        >
+                                                            <FiEdit2 />
+                                                        </Button>
                                                     </Box>
-                                                </Button>
-                                            </Box>
+                                                    <Box w="8">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            aria-label={`Delete ${designation.name}`}
+                                                            title={`Delete ${designation.name}`}
+                                                            onClick={(event) => {
+                                                                event.stopPropagation()
+                                                                setDeletingDesignation(designation)
+                                                            }}
+                                                        >
+                                                            <Box color="error.600">
+                                                                <FiTrash2 />
+                                                            </Box>
+                                                        </Button>
+                                                    </Box>
+                                                </>
+                                            )}
                                             <Box color="neutral.500">
                                                 <FiChevronRight />
                                             </Box>
@@ -445,7 +451,7 @@ const DesignationExplorer = () => {
                             ? `Lots - ${selectedDesignation.name}${lotTotal !== undefined ? ` (${lotTotal})` : ""}`
                             : "Lots"}
                         actionLabel="Add lot"
-                        onAdd={() => setIsCreateLotOpen(true)}
+                        {...(canManage && { onAdd: () => setIsCreateLotOpen(true) })}
                     />
 
                     {!selectedDesignation ? (
@@ -526,7 +532,7 @@ const DesignationExplorer = () => {
                             ? `Products - ${selectedLot.name}${productTotal !== undefined ? ` (${productTotal})` : ""}`
                             : "Products"}
                         actionLabel="Add product"
-                        onAdd={() => setIsCreateProductOpen(true)}
+                        {...(canManage && { onAdd: () => setIsCreateProductOpen(true) })}
                     />
 
                     {!selectedLot ? (

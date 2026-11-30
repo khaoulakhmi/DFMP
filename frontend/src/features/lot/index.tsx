@@ -7,9 +7,11 @@ import Button from "@/shared/components/atoms/button"
 import { useState } from "react"
 import CreateLotModal from "./components/createLotModal"
 import { useI18n } from "@/shared/i18n/useI18n"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 
 const Lot = () => {
     const { t } = useI18n()
+    const canManage = useCanManageProcurement()
 
     const [createLotOpen, SetCreateLotOpen] = useState(false)
     return (
@@ -32,11 +34,13 @@ const Lot = () => {
                     <Text fontSize="lg" fontWeight="semibold" color="neutral.900">{t("lots.title")}</Text>
                     <Text fontSize="sm" color="neutral.500">{t("lots.description")}</Text>
                 </Box>
-                <Box w={{ base: "full", sm: "44" }}>
-                    <Button onClick={() => SetCreateLotOpen(true)} w="full" colorScheme="blue">
-                        <HStack justify="center" gap={2}><FiPlus /><Text>{t("lots.add")}</Text></HStack>
-                    </Button>
-                </Box>
+                {canManage && (
+                    <Box w={{ base: "full", sm: "44" }}>
+                        <Button onClick={() => SetCreateLotOpen(true)} w="full" colorScheme="blue">
+                            <HStack justify="center" gap={2}><FiPlus /><Text>{t("lots.add")}</Text></HStack>
+                        </Button>
+                    </Box>
+                )}
             </Flex>
             <Box mt={5}>
                 <LotList />

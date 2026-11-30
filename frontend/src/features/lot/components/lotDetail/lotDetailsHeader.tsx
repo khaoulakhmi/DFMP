@@ -1,6 +1,7 @@
 import Button from "@/shared/components/atoms/button"
 import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNavigation"
 import type { Lot } from "@/shared/types/lot.types"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import { Box, Flex, HStack, Text } from "@chakra-ui/react"
 import { FiBox, FiEdit2, FiPlus } from "react-icons/fi"
 import { useNavigate } from "react-router-dom"
@@ -12,6 +13,7 @@ type Props = {
 
 const LotDetailHeader = ({ lot }: Props) => {
     const navigate = useNavigate()
+    const canManage = useCanManageProcurement()
     const createdAt = formatDate(lot.createdAt)
 
     return (
@@ -51,18 +53,20 @@ const LotDetailHeader = ({ lot }: Props) => {
                     </Box>
                 </HStack>
 
-                <Flex gap={3} align="stretch" direction={{ base: "column", sm: "row" }}>
-                    <Box w={{ base: "full", sm: "36" }}>
-                        <Button type="button" variant="secondary" onClick={() => navigate("/designations")}>
-                            <HStack justify="center" gap={2}><FiEdit2 /><Text>Modifier</Text></HStack>
-                        </Button>
-                    </Box>
-                    <Box w={{ base: "full", sm: "44" }}>
-                        <Button type="button" variant="secondary" onClick={() => navigate(`/product/create?lotId=${lot.id}`)}>
-                            <HStack justify="center" gap={2}><FiPlus /><Text>Ajouter produit</Text></HStack>
-                        </Button>
-                    </Box>
-                </Flex>
+                {canManage && (
+                    <Flex gap={3} align="stretch" direction={{ base: "column", sm: "row" }}>
+                        <Box w={{ base: "full", sm: "36" }}>
+                            <Button type="button" variant="secondary" onClick={() => navigate("/designations")}>
+                                <HStack justify="center" gap={2}><FiEdit2 /><Text>Modifier</Text></HStack>
+                            </Button>
+                        </Box>
+                        <Box w={{ base: "full", sm: "44" }}>
+                            <Button type="button" variant="secondary" onClick={() => navigate(`/product/create?lotId=${lot.id}`)}>
+                                <HStack justify="center" gap={2}><FiPlus /><Text>Ajouter produit</Text></HStack>
+                            </Button>
+                        </Box>
+                    </Flex>
+                )}
             </Flex>
         </>
     )

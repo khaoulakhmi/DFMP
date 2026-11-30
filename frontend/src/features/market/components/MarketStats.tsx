@@ -2,7 +2,7 @@ import { Box, Flex, SimpleGrid, Skeleton, Text } from "@chakra-ui/react"
 import Button from "@/shared/components/atoms/button"
 import { useI18n } from "@/shared/i18n/useI18n"
 import { MARKET_STATUSES, marketStatusConfig } from "../market.utils"
-import type { MarketCounts } from "../hooks/useMarketQueries"
+import type { MarketCounts } from "@/shared/hooks/useMarketQueries"
 
 type Props = {
     counts: MarketCounts

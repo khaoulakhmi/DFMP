@@ -1,6 +1,7 @@
 import { specificationApi } from "@/api/specification.api"
 import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNavigation"
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import type { Specification, UpdateSpecificationDTO } from "@/shared/types/specification.types"
 import { Box, Flex, Spinner, Text } from "@chakra-ui/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -17,6 +18,7 @@ const SpecificationDetailPage = () => {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
+    const canManage = useCanManageProcurement()
     const [isEditing, setIsEditing] = useState(false)
 
     const { data: specification, isLoading, isError } = useQuery<Specification>({
@@ -98,7 +100,7 @@ const SpecificationDetailPage = () => {
                 isEditing={isEditing}
                 specification={specification}
                 onBack={() => navigate("/specifications")}
-                onEdit={() => setIsEditing(true)}
+                {...(canManage && { onEdit: () => setIsEditing(true) })}
             />
 
             {isEditing ? (
