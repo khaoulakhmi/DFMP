@@ -1,7 +1,6 @@
 import { Router } from "express";
-import { Role } from "../../generated/prisma/enums";
 import { authenticate } from "../../middlewares/auth.middleware";
-import { authorize } from "../../middlewares/role.middleware";
+import { canManageProcurement, canReadProcurement } from "../../middlewares/permissions";
 import { validate } from "../../middlewares/validate.middleware";
 import { MarketController } from "./market.controller";
 import {
@@ -17,17 +16,9 @@ import {
 
 const marketRouter = Router();
 
-const canReadMarkets = authorize(
-    Role.ADMIN,
-    Role.FINANCE,
-    Role.ACCOUNTANT,
-    Role.SALES,
-);
+const canReadMarkets = canReadProcurement;
 
-const canManageMarkets = authorize(
-    Role.ADMIN,
-    Role.SALES ,
-);
+const canManageMarkets = canManageProcurement;
 
 marketRouter.use(authenticate);
 

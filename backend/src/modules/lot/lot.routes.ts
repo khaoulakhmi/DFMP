@@ -1,8 +1,7 @@
 import { Router } from "express";
 import { LotController } from "./lot.controller";
-import { Role } from "../../generated/prisma/enums";
 import { authenticate } from "../../middlewares/auth.middleware";
-import { authorize } from "../../middlewares/role.middleware";
+import { canManageProcurement, canReadProcurement } from "../../middlewares/permissions";
 import { validate } from "../../middlewares/validate.middleware";
 import { createLotSchema, getLotsSchema, lotIdSchema, updateLotSchema } from "./lot.validation";
 
@@ -10,40 +9,38 @@ import { createLotSchema, getLotsSchema, lotIdSchema, updateLotSchema } from "./
 const LotRouter = Router();
 
 
-const authorizeLotAccess = authorize(Role.ADMIN, Role.SALES);
-
 LotRouter.post(
     '/',
     authenticate,
-    authorizeLotAccess,
+    canManageProcurement,
     validate(createLotSchema),
     LotController.createLot,
 );
 LotRouter.put(
     '/:id',
     authenticate,
-    authorizeLotAccess,
+    canManageProcurement,
     validate(updateLotSchema),
     LotController.updateLot,
 );
 LotRouter.delete(
     '/:id',
     authenticate,
-    authorizeLotAccess,
+    canManageProcurement,
     validate(lotIdSchema),
     LotController.deleteLot,
 );
 LotRouter.get(
     '/:id',
     authenticate,
-    authorizeLotAccess,
+    canReadProcurement,
     validate(lotIdSchema),
     LotController.getLotById,
 );
 LotRouter.get(
     '/',
     authenticate,
-    authorizeLotAccess,
+    canReadProcurement,
     validate(getLotsSchema),
     LotController.getAllLots,
 );

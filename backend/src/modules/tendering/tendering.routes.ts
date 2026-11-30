@@ -1,7 +1,6 @@
 import { Router } from "express";
-import { Role } from "../../generated/prisma/enums";
 import { authenticate } from "../../middlewares/auth.middleware";
-import { authorize } from "../../middlewares/role.middleware";
+import { canManageProcurement, canReadProcurement } from "../../middlewares/permissions";
 import { validate } from "../../middlewares/validate.middleware";
 import { TenderingController } from "./tendering.controller";
 import {
@@ -13,18 +12,9 @@ import {
 
 const tenderingRouter = Router();
 
-const canReadTendering = authorize(
-    Role.ADMIN,
-    Role.FINANCE,
-    Role.ACCOUNTANT,
-    Role.SALES,
-);
+const canReadTendering = canReadProcurement;
 
-const canWriteTendering = authorize(
-    Role.ADMIN,
-    Role.FINANCE,
-    Role.ACCOUNTANT,
-);
+const canWriteTendering = canManageProcurement;
 
 // Every route below requires authentication.
 tenderingRouter.use(authenticate);
