@@ -4,6 +4,7 @@ import Button from "@/shared/components/atoms/button"
 import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNavigation"
 import Modal from "@/shared/components/molecules/modal"
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import type { Product, TVA } from "@/shared/types/product.types"
 import { Box, Flex, HStack, SimpleGrid, Spinner, Text, VStack } from "@chakra-ui/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -23,6 +24,7 @@ const ProductDetailPage = () => {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
+    const canManage = useCanManageProcurement()
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
     const { data: product, isLoading, isError } = useQuery<Product>({
         queryKey: ["products", id],
@@ -168,15 +170,19 @@ const ProductDetailPage = () => {
                 </VStack>
 
                 <SimpleGrid columns={{ base: 1, md: 3 }} gap={3} p={5}>
-                    <Button variant="secondary" onClick={() => navigate(`/products/${product.id}/edit`)}>
-                        <HStack justify="center"><FiEdit2 /><Text>Edit</Text></HStack>
-                    </Button>
+                    {canManage && (
+                        <Button variant="secondary" onClick={() => navigate(`/products/${product.id}/edit`)}>
+                            <HStack justify="center"><FiEdit2 /><Text>Edit</Text></HStack>
+                        </Button>
+                    )}
                     <Button variant="secondary">
                         <HStack justify="center"><FiFileText /><Text>Related invoices</Text></HStack>
                     </Button>
-                    <Button variant="danger" onClick={() => setIsDeleteOpen(true)}>
-                        <HStack justify="center"><FiTrash2 /></HStack>
-                    </Button>
+                    {canManage && (
+                        <Button variant="danger" onClick={() => setIsDeleteOpen(true)}>
+                            <HStack justify="center"><FiTrash2 /></HStack>
+                        </Button>
+                    )}
                 </SimpleGrid>
             </Box>
         </Box>

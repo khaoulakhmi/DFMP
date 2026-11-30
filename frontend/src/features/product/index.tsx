@@ -6,11 +6,13 @@ import ProductList from "./components/ProductList"
 import { useNavigate } from "react-router-dom"
 import { FiPlus } from "react-icons/fi"
 import { useI18n } from "@/shared/i18n/useI18n"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 
 
 const Product = () => {
     const { t } = useI18n()
     const navigate = useNavigate()
+    const canManage = useCanManageProcurement()
     return (
         <Box p={{ base: 4, md: 6 }}>
             <BreadcrumbNavigation
@@ -31,11 +33,13 @@ const Product = () => {
                     <Text fontSize="lg" fontWeight="semibold" color="neutral.900">{t("products.title")}</Text>
                     <Text fontSize="sm" color="neutral.500">{t("products.description")}</Text>
                 </Box>
-                <Box w={{ base: "full", sm: "44" }}>
-                    <Button onClick={() => navigate("/product/create")}>
-                        <HStack justify="center" gap={2}><FiPlus /><Text>{t("products.add")}</Text></HStack>
-                    </Button>
-                </Box>
+                {canManage && (
+                    <Box w={{ base: "full", sm: "44" }}>
+                        <Button onClick={() => navigate("/product/create")}>
+                            <HStack justify="center" gap={2}><FiPlus /><Text>{t("products.add")}</Text></HStack>
+                        </Button>
+                    </Box>
+                )}
             </Flex>
             <Box mt={5}>
                 <ProductList />

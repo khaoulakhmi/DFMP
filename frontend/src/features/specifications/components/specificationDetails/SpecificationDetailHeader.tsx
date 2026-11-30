@@ -8,7 +8,8 @@ type SpecificationDetailHeaderProps = {
     isEditing: boolean
     specification: Specification
     onBack: () => void
-    onEdit: () => void
+    // Omitted for read-only roles: the Edit button is then hidden.
+    onEdit?: () => void
 }
 
 const SpecificationDetailHeader = ({ isEditing, specification, onBack, onEdit }: SpecificationDetailHeaderProps) => (
@@ -33,7 +34,7 @@ const SpecificationDetailHeader = ({ isEditing, specification, onBack, onEdit }:
                     <HStack justify="center"><FiArrowLeft /><Text>Back</Text></HStack>
                 </Button>
             </Box>
-            {!isEditing && (
+            {!isEditing && onEdit && (
                 <Box w={{ base: "full", sm: "36" }}>
                     <Button type="button" onClick={onEdit}>
                         <HStack justify="center"><FiEdit2 /><Text>Edit</Text></HStack>

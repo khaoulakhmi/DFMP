@@ -2,6 +2,7 @@ import { productApi, type ProductSortField } from "@/api/product.api"
 import Badge from "@/shared/components/atoms/badge"
 import FilterSelect from "@/shared/components/molecules/FilterSelect"
 import Table from "@/shared/components/organisms/Table"
+import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
 import { useServerTable } from "@/shared/hooks/useServerTable"
 import { useI18n } from "@/shared/i18n/useI18n"
 import type { Product, TVA } from "@/shared/types/product.types"
@@ -61,6 +62,7 @@ type ProductFilters = { tva?: TVA }
 const ProductList = () => {
     const navigate = useNavigate()
     const { t } = useI18n()
+    const canManage = useCanManageProcurement()
     const table = useServerTable<ProductSortField, ProductFilters>({ pageSize: 10 })
 
     const productsQuery = useQuery({
@@ -94,7 +96,7 @@ const ProductList = () => {
                 isError={productsQuery.isError}
                 onRetry={() => void productsQuery.refetch()}
                 keyExtractor={product => String(product.id)}
-                onEdit={product => navigate(`/products/${product.id}/edit`)}
+                {...(canManage && { onEdit: (product: Product) => navigate(`/products/${product.id}/edit`) })}
             />
         </VStack>
     )
