@@ -1,5 +1,6 @@
 // shared/config/navigation.tsx  <-- rename to .tsx (it contains JSX icons)
 import { Role } from "@/shared/types/user.type"
+import { ALL_ROLES } from "@/shared/hooks/usePermissions"
 import { BiSolidReport } from "react-icons/bi"
 import { FaUsers, FaBoxOpen } from "react-icons/fa6"
 import { FcBusinessman, FcSalesPerformance } from "react-icons/fc"
@@ -29,31 +30,31 @@ export const useNavItems = () => {
       label: t("providers"),
       icon: <FcBusinessman />,
       path: "/providers",
-      allowedRoles: [Role.ADMIN, Role.SALES],
+      allowedRoles: [...ALL_ROLES],
     },
     {
       label: "designations",
       icon: <MdCategory />,
       path: "/designations",
-      allowedRoles: [Role.ADMIN, Role.FINANCE, Role.ACCOUNTANT],
+      allowedRoles: [...ALL_ROLES],
     },
     {
       label: "lots",
       icon: <FaLayerGroup />,
       path: "/lots",
-      allowedRoles: [Role.ADMIN, Role.SALES],
+      allowedRoles: [...ALL_ROLES],
     },
     {
       label: "products",
       icon: <FaBoxOpen />,
       path: "/products",
-      allowedRoles: [Role.ADMIN, Role.SALES],
+      allowedRoles: [...ALL_ROLES],
     },
     {
       label: "specifications",
       icon: <HiDocumentText />,
       path: "/specifications",
-      allowedRoles: [Role.ADMIN, Role.FINANCE, Role.ACCOUNTANT],
+      allowedRoles: [...ALL_ROLES],
     },
     {
       label: "sales",
@@ -77,7 +78,7 @@ export const useNavItems = () => {
       label: "markets",
       icon: <MdBusinessCenter />,
       path: "/markets",
-      allowedRoles: [Role.ADMIN, Role.SALES],
+      allowedRoles: [...ALL_ROLES],
     }
   ]
 }
