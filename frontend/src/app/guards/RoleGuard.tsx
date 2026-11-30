@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '@/shared/context/useAuth'
 
 interface RoleGuardProps {
-    allowedRoles: string[]
+    allowedRoles: readonly string[]
 }
 
 const RoleGuard = ({ allowedRoles }: RoleGuardProps) => {
