@@ -35,7 +35,7 @@ const Product = () => {
                 </Box>
                 {canManage && (
                     <Box w={{ base: "full", sm: "44" }}>
-                        <Button onClick={() => navigate("/product/create")}>
+                        <Button onClick={() => navigate("/products/create")}>
                             <HStack justify="center" gap={2}><FiPlus /><Text>{t("products.add")}</Text></HStack>
                         </Button>
                     </Box>

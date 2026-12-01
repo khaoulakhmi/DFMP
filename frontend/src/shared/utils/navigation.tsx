@@ -1,9 +1,8 @@
 // shared/config/navigation.tsx  <-- rename to .tsx (it contains JSX icons)
 import { Role } from "@/shared/types/user.type"
 import { ALL_ROLES } from "@/shared/hooks/usePermissions"
-import { BiSolidReport } from "react-icons/bi"
 import { FaUsers, FaBoxOpen } from "react-icons/fa6"
-import { FcBusinessman, FcSalesPerformance } from "react-icons/fc"
+import { FcBusinessman } from "react-icons/fc"
 import { FaLayerGroup } from "react-icons/fa"
 import { HiDocumentText } from "react-icons/hi2"
 import { MdBusinessCenter, MdCategory } from "react-icons/md"
@@ -55,24 +54,6 @@ export const useNavItems = () => {
       icon: <HiDocumentText />,
       path: "/specifications",
       allowedRoles: [...ALL_ROLES],
-    },
-    {
-      label: "sales",
-      icon: <FcSalesPerformance />,
-      path: "/sales",
-      allowedRoles: [Role.ADMIN, Role.SALES],
-    },
-    {
-      label: "finance",
-      icon: <MdBusinessCenter />,
-      path: "/finance",
-      allowedRoles: [Role.ADMIN, Role.FINANCE],
-    },
-    {
-      label: t("reports"),
-      icon: <BiSolidReport />,
-      path: "/reports",
-      allowedRoles: [Role.ADMIN, Role.FINANCE, Role.ACCOUNTANT],
     },
     {
       label: "markets",

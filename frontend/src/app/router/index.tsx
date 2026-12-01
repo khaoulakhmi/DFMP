@@ -46,7 +46,7 @@ const paths = {
     lotDetails: "/lots/:id",
     products: "/products",
     productDetails: "/products/:id",
-    productCreate: "/product/create",
+    productCreate: "/products/create",
     productEdit: "/products/:id/edit",
     designations: "/designations",
     designationCreate: "create",

@@ -310,7 +310,7 @@ const AddExistingProductModal = ({ open, onClose, lotId }: Props) => {
                                     type="button"
                                     variant="accent"
                                     size="sm"
-                                    onClick={() => navigate(`/product/create?lotId=${lotId}`)}
+                                    onClick={() => navigate(`/products/create?lotId=${lotId}`)}
                                 >
                                     Nouveau produit
                                 </Button>
