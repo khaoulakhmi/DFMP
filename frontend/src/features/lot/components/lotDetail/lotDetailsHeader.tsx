@@ -6,7 +6,8 @@ import { Box, Flex, HStack, Text } from "@chakra-ui/react"
 import { FiBox, FiEdit2, FiPlus } from "react-icons/fi"
 import { useNavigate } from "react-router-dom"
 import { formatDate } from "./lot-detail.types"
-
+import { useState } from "react"
+import EditLotModal from "../editLotModal"
 type Props = {
     lot: Lot
 }
@@ -14,6 +15,7 @@ type Props = {
 const LotDetailHeader = ({ lot }: Props) => {
     const navigate = useNavigate()
     const canManage = useCanManageProcurement()
+    const [isEditOpen, setIsEditOpen] = useState(false)
     const createdAt = formatDate(lot.createdAt)
 
     return (
@@ -56,7 +58,7 @@ const LotDetailHeader = ({ lot }: Props) => {
                 {canManage && (
                     <Flex gap={3} align="stretch" direction={{ base: "column", sm: "row" }}>
                         <Box w={{ base: "full", sm: "36" }}>
-                            <Button type="button" variant="secondary" onClick={() => navigate("/designations")}>
+                            <Button type="button" variant="secondary" onClick={() => setIsEditOpen(true)}>
                                 <HStack justify="center" gap={2}><FiEdit2 /><Text>Modifier</Text></HStack>
                             </Button>
                         </Box>
@@ -68,6 +70,9 @@ const LotDetailHeader = ({ lot }: Props) => {
                     </Flex>
                 )}
             </Flex>
+            {canManage && (
+                <EditLotModal open={isEditOpen} onClose={() => setIsEditOpen(false)} lot={lot} />
+            )}
         </>
     )
 }
