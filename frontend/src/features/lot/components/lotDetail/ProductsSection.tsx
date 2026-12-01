@@ -9,7 +9,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { DetailSection } from "./lot-detail.components"
 import { formatMoney, tvaLabels, tvaRate } from "./lot-detail.types"
-import AddExistingProductModal from "./Addexistingproductmodal "
+import AddExistingProductModal from "./Addexistingproductmodal"
 
 const ProductRow = ({ product }: { product: Product }) => {
     const navigate = useNavigate()
