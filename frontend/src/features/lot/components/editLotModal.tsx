@@ -22,14 +22,14 @@ interface EditLotModalProps {
     onClose: () => void
     lot: Lot
 }
-
-const EditLotModal = ({ open, onClose, lot }: EditLotModalProps) => {
-    const queryClient = useQueryClient()
-
-    const toForm = (lot: Lot): LotForm => ({
+const toForm = (lot: Lot): LotForm => ({
         name: lot.name,
         designationId: String(lot.designationId),
     })
+const EditLotModal = ({ open, onClose, lot }: EditLotModalProps) => {
+    const queryClient = useQueryClient()
+
+    
     const { register, handleSubmit, reset, control, formState: { errors, isDirty } } = useForm<LotForm>({
         mode: "onBlur",
         defaultValues: toForm(lot),
