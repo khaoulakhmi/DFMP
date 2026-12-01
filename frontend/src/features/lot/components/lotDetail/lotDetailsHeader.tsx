@@ -61,7 +61,7 @@ const LotDetailHeader = ({ lot }: Props) => {
                             </Button>
                         </Box>
                         <Box w={{ base: "full", sm: "44" }}>
-                            <Button type="button" variant="secondary" onClick={() => navigate(`/product/create?lotId=${lot.id}`)}>
+                            <Button type="button" variant="secondary" onClick={() => navigate(`/products/create?lotId=${lot.id}`)}>
                                 <HStack justify="center" gap={2}><FiPlus /><Text>Ajouter produit</Text></HStack>
                             </Button>
                         </Box>
