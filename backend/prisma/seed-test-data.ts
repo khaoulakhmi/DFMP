@@ -103,20 +103,29 @@ async function main() {
                     for (let p = 1; p <= 5; p++) {
                         const n = g * 20 + (lotNumber - 1) * 5 + p;
                         const productName = `${PREFIX} ${group} Product ${pad(n)}`;
-                        await ensure(
+                                                const product = await ensure(
                             () => tx.product.findMany({ where: { name: productName }, take: 2 }),
                             () => tx.product.create({ data: {
                                 name: productName, unit: p % 2 === 0 ? "box" : "piece",
                                 designationId: designation.id,
-                                lotId: p === 5 ? null : lot.id,
-                                unitPrice: money(10000 + n * 137),
-                                evaluationPrice: p === 5 ? null : money(11000 + n * 137),
-                                providerPrice: p === 5 ? null : money(9000 + n * 137),
                                 tva: p % 3 === 0 ? "ZERO" : p % 3 === 1 ? "NINE" : "NINETEEN",
-                                quantityMin: 5 + p, quantityMax: 50 + p * 10,
                                 createdAt: date(n),
                             } }),
                         );
+
+                        // Product 5 of each lot stays outside any lot, like before.
+                        if (p !== 5) {
+                            await ensure(
+                                () => tx.lotItem.findMany({
+                                    where: { lotId: lot.id, productId: product.id }, take: 2,
+                                }),
+                                () => tx.lotItem.create({ data: {
+                                    lotId: lot.id, productId: product.id,
+                                    quantityMin: 5 + p, quantityMax: 50 + p * 10,
+                                    evaluationPrice: money(11000 + n * 137),
+                                } }),
+                            );
+                        }
                     }
 
                     // One market per specification (two per category).

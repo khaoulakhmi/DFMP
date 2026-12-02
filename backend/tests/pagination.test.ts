@@ -214,16 +214,20 @@ describe("search and filter totals match their results", () => {
 
     test("products not in a lot exclude that lot only", async () => {
         const lot = await prisma.lot.findFirst({
-            where: { products: { some: {} } },
+            where: { items: { some: {} } },
             select: { id: true },
         });
         if (!lot) return;
         const { ids, total } = await collectAllIds(`/products?notInLotId=${lot.id}`, 25);
         const expected = await prisma.product.count({
-            where: { OR: [{ lotId: null }, { lotId: { not: lot.id } }] },
+            where: { lotItems: { none: { lotId: lot.id } } },
         });
         assert.equal(total, expected);
-        const inLot = await prisma.product.findMany({ where: { lotId: lot.id }, select: { id: true } });
+        const inLot = await prisma.product.findMany(
+            {
+            where: { lotItems: { some: { lotId: lot.id } } },
+            select: { id: true },
+        });
         assert.ok(inLot.every(product => !ids.includes(product.id)));
     });
 
