@@ -12,37 +12,36 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-  
 
 model User {
-  id        String   @id @default(cuid())
-  name      String 
-  username  String @unique
-  password  String
-  role      Role
-  status    Boolean @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String         @id @default(cuid())
+  name          String
+  username      String         @unique
+  password      String
+  role          Role
+  status        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
-  authSessions AuthSession[]
+  authSessions  AuthSession[]
 }
 
 model Provider {
-  id        String   @id @default(cuid())
-  name      String 
-  company   String
-  email     String @unique
-  phone     String
-  bankAccountNumber String 
-  bankName  String
-  NIF       String
-  NIS       String
-  address   String
+  id                       String    @id @default(cuid())
+  name                     String
+  company                  String
+  email                    String    @unique
+  phone                    String
+  bankAccountNumber        String
+  bankName                 String
+  NIF                      String
+  NIS                      String
+  address                  String
   commercialRegisterNumber String
-  markets                 Market[]
-  invoices                Invoice[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  markets                  Market[]
+  invoices                 Invoice[]
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 }
 
 model AuthSession {
@@ -60,7 +59,7 @@ model AuthSession {
 
 model RefreshToken {
   id        Int      @id @default(autoincrement())
-  token     String?   @unique
+  token     String?  @unique
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
@@ -76,152 +75,165 @@ model RefreshToken {
 }
 
 model Designation {
-  id          Int      @id @default(autoincrement())
-  name        String   
-  description String?  
-  products    Product[]
-  lots        Lot[]
+  id             Int              @id @default(autoincrement())
+  name           String
+  description    String?
+  products       Product[]
+  lots           Lot[]
   specifications Specifications[]
 }
 
 model Residence {
-  id              Int      @id @default(autoincrement())
-  name            String   // Nom Residence [1, 2]
-  address         String
-  numberOfUnits   Int      // Nbre Résidence [1, 2]
-  restaurants     Restaurant[]
+  id            Int          @id @default(autoincrement())
+  name          String // Nom Residence [1, 2]
+  address       String
+  numberOfUnits Int // Nbre Résidence [1, 2]
+  restaurants   Restaurant[]
 }
 
 model Restaurant {
   id          Int       @id @default(autoincrement())
-  name        String    
-  residenceId Int   
+  name        String
+  residenceId Int
   residence   Residence @relation(fields: [residenceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([residenceId])
 }
 
+// Catalogue item: what the product IS. Quantities and prices live on the
+// lot line (LotItem) and, later, on the market line (MarketItem).
 model Product {
+  id            Int         @id @default(autoincrement())
+  name          String
+  unit          String
+  tva           TVA
+  designationId Int
+  designation   Designation @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  lotItems      LotItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([designationId])
+}
+
+// A product requested in a lot: how much, and the administration's estimate.
+// The same product can appear in several lots (other years, other tenders).
+model LotItem {
   id              Int      @id @default(autoincrement())
-  name            String 
-  unit            String   
-  unitPrice       Decimal  @db.Decimal(20, 2)
-  evaluationPrice Decimal? @db.Decimal(20, 2)   
-  tva             TVA
-  providerPrice   Decimal? @db.Decimal(20, 2) 
-  quantityMin     Int      
-  quantityMax     Int      
-  designationId   Int
-  designation   Designation @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)     
-  lotId           Int?
-  lot             Lot?      @relation(fields: [lotId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  lotId           Int
+  lot             Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  productId       Int
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  quantityMin     Int
+  quantityMax     Int
+  evaluationPrice Decimal? @db.Decimal(20, 2)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  @@index([designationId])
-  @@index([lotId])
+  @@unique([lotId, productId])
+  @@index([productId])
 }
 
 model Lot {
-  id              Int               @id @default(autoincrement())
-  name            String            
-  designationId       Int
-  designation   Designation @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)  
-  products        Product[]
-  markets         Market[]
-  specifications  Specifications?   @relation(fields: [specificationsId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  id               Int             @id @default(autoincrement())
+  name             String
+  designationId    Int
+  designation      Designation     @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  items            LotItem[]
+  markets          Market[]
+  specifications   Specifications? @relation(fields: [specificationsId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   specificationsId Int?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
   @@index([designationId])
   @@index([specificationsId])
 }
 
 model Specifications {
-  id                  Int       @id @default(autoincrement()) // Cahier de Charge [1, 3]
-  type                String
-  designationId       Int
-  designation         Designation      @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)     
-  minAmount           Decimal    @db.Decimal(20, 2) // Montant Min [3]
-  maxAmount           Decimal     @db.Decimal(20, 2) // Montant Max [3]
-  year                Int       // Année [3]
-  
+  id            Int         @id @default(autoincrement()) // Cahier de Charge [1, 3]
+  type          String
+  designationId Int
+  designation   Designation @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  minAmount     Decimal     @db.Decimal(20, 2) // Montant Min [3]
+  maxAmount     Decimal     @db.Decimal(20, 2) // Montant Max [3]
+  year          Int // Année [3]
+
   // Internal Timeline
-  depositDateCM       DateTime? // Date du Depot C.M. [3]
-  sessionDate         DateTime? // Date du Séance [3]
-  visaDate            DateTime? // Date Visa [3]
-  visaNumber          String?   // N° Visa [3]
+  depositDateCM DateTime? // Date du Depot C.M. [3]
+  sessionDate   DateTime? // Date du Séance [3]
+  visaDate      DateTime? // Date Visa [3]
+  visaNumber    String? // N° Visa [3]
 
   // Publicity Tracking [3]
-  pubArabicDate       DateTime?
-  pubArabicJournal    String?
-  pubFrenchDate       DateTime?
-  pubFrenchJournal    String?
-  pubArElecJournal    String?
-  pubFrElecJournal    String?
+  pubArabicDate    DateTime?
+  pubArabicJournal String?
+  pubFrenchDate    DateTime?
+  pubFrenchJournal String?
+  pubArElecJournal String?
+  pubFrElecJournal String?
 
-  lots                Lot[]
-  tendering           Tendering?
+  lots      Lot[]
+  tendering Tendering?
 
   @@index([designationId])
 }
 
 model Tendering {
-  id                  Int            @id @default(autoincrement())
-  specificationsId    Int            @unique
-  specifications      Specifications @relation(fields: [specificationsId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  
+  id               Int            @id @default(autoincrement())
+  specificationsId Int            @unique
+  specifications   Specifications @relation(fields: [specificationsId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
   // Evaluation Phase [3]
-  openingDate         DateTime?      // Date l'ouverture
-  techEvalDate        DateTime?      // Date evaluation technique
-  finEvalDate         DateTime?      // Date evaluation financière
-  
+  openingDate  DateTime? // Date l'ouverture
+  techEvalDate DateTime? // Date evaluation technique
+  finEvalDate  DateTime? // Date evaluation financière
+
   // Attribution [3]
-  attributionDate     DateTime?      // Date attribution
-  delayPeriodDays     Int            @default(10) // Délai 10 jours
-  
+  attributionDate DateTime? // Date attribution
+  delayPeriodDays Int       @default(10) // Délai 10 jours
+
   // Appeals (Recours) [3]
-  appealDate          DateTime?
-  appealDepositDate   DateTime?
-  appealResult        String?        // Nom (Retour) OK
-  programmingDate     DateTime?      // Date programmation
-  avsStatus           AVSStatus?     // A.V.S. Fondu / Non fondu
+  appealDate        DateTime?
+  appealDepositDate DateTime?
+  appealResult      String? // Nom (Retour) OK
+  programmingDate   DateTime? // Date programmation
+  avsStatus         AVSStatus? // A.V.S. Fondu / Non fondu
 }
 
 model Market {
-  id              Int       @id @default(autoincrement()) // Marché [1, 2]
-  marketNumber    String    @unique // N° du Marché
-  providerId      String
-  provider        Provider  @relation(fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  lotId           Int
-  lot             Lot       @relation(fields: [lotId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  date            DateTime
-  
+  id           Int      @id @default(autoincrement()) // Marché [1, 2]
+  marketNumber String   @unique // N° du Marché
+  providerId   String
+  provider     Provider @relation(fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  lotId        Int
+  lot          Lot      @relation(fields: [lotId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  date         DateTime
+
   // Administrative Visas [1, 2]
-  depositDate     DateTime?
-  visaNumberCM    String?   // N° visa C.M.
-  visaDateCM      DateTime? // Date visa C.M.
-  visaNumberCF    String?   // N° visa C.F. (Contrôle Financier)
-  visaDateCF      DateTime? // Date visa C.F.
+  depositDate  DateTime?
+  visaNumberCM String? // N° visa C.M.
+  visaDateCM   DateTime? // Date visa C.M.
+  visaNumberCF String? // N° visa C.F. (Contrôle Financier)
+  visaDateCF   DateTime? // Date visa C.F.
 
   // Contract period. Nullable only for markets created before it existed;
   // the API requires both for new markets. endDate is the last day covered
   // and moves forward with each renewal (history in MarketRenewal).
-  startDate       DateTime?
-  endDate         DateTime?
+  startDate DateTime?
+  endDate   DateTime?
 
   // Replacement: a new deal (other provider) that follows this one.
   // Unique, so a market has at most one replacement.
   predecessorMarketId Int?    @unique
-  predecessor     Market?   @relation("MarketReplacement", fields: [predecessorMarketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  successor       Market?   @relation("MarketReplacement")
+  predecessor         Market? @relation("MarketReplacement", fields: [predecessorMarketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  successor           Market? @relation("MarketReplacement")
 
-  renewals        MarketRenewal[]
-  invoices        Invoice[]
-  status          DealStatus @default(PENDING)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  renewals  MarketRenewal[]
+  invoices  Invoice[]
+  status    DealStatus      @default(PENDING)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 
   @@index([providerId])
   @@index([lotId])
@@ -236,7 +248,7 @@ model MarketRenewal {
   newEndDate      DateTime
   // Set when the extension was entered in months; null when a new end date was entered.
   extensionMonths Int?
-  reference       String?   // e.g. avenant number
+  reference       String? // e.g. avenant number
   decisionDate    DateTime?
   createdAt       DateTime  @default(now()) // date the renewal was recorded
 
@@ -244,41 +256,40 @@ model MarketRenewal {
 }
 
 model Invoice {
-  id              Int      @id @default(autoincrement()) // Facture [1, 2]
-  invoiceNumber   String   @unique // N° Facture
-  providerId      String
-  provider        Provider @relation(fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  marketId        Int
-  market          Market   @relation(fields: [marketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  amount          Decimal  @db.Decimal(20, 2)  // Montant
-  quantity        Int      // Qtite
-  createdAt       DateTime @default(now())
+  id            Int      @id @default(autoincrement()) // Facture [1, 2]
+  invoiceNumber String   @unique // N° Facture
+  providerId    String
+  provider      Provider @relation(fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  marketId      Int
+  market        Market   @relation(fields: [marketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  amount        Decimal  @db.Decimal(20, 2) // Montant
+  quantity      Int // Qtite
+  createdAt     DateTime @default(now())
 
-@@index([providerId])
-@@index([marketId])
+  @@index([providerId])
+  @@index([marketId])
 }
 
 enum Role {
-    ADMIN
-    SALES
-    FINANCE
-    ACCOUNTANT
+  ADMIN
+  SALES
+  FINANCE
+  ACCOUNTANT
 }
 
 enum TVA {
-    ZERO
-    NINE
-    NINETEEN
+  ZERO
+  NINE
+  NINETEEN
 }
 
 enum DealStatus {
-    PENDING
-    APPROVED
-    REJECTED
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum AVSStatus {
-    FONDU
-    NON_FONDU
+  FONDU
+  NON_FONDU
 }
-
