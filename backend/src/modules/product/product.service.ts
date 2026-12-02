@@ -13,7 +13,10 @@ const ProductService = {
     getProductById: async (id: number) => {
         return await prisma.product.findUnique({
             where: { id },
-            include: { designation: true, lot: true },
+            include: {
+                designation: true,
+                lotItems: { include: { lot: { select: { id: true, name: true } } } },
+            },
         });
     },
 
@@ -49,10 +52,8 @@ const ProductService = {
             });
         }
 
-        if (notInLotId !== undefined) {
-            conditions.push({
-                OR: [{ lotId: null }, { lotId: { not: notInLotId } }],
-            });
+       if (notInLotId !== undefined) {
+            conditions.push({ lotItems: { none: { lotId: notInLotId } } });
         }
 
         const where: Prisma.ProductWhereInput = conditions.length ? { AND: conditions } : {};
@@ -62,7 +63,7 @@ const ProductService = {
         }
 
         if (lotId !== undefined) {
-            where.lotId = lotId;
+            where.lotItems = { some: { lotId } };
         }
 
         if (tva !== undefined) {
@@ -83,7 +84,7 @@ const ProductService = {
                     take: pageSize,
                     include: {
                         designation: true,
-                        lot: true,
+                        lotItems: { include: { lot: { select: { id: true, name: true } } } },
                     },
                 }),
                 prisma.product.count({ where }),
