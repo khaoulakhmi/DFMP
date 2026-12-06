@@ -3,7 +3,7 @@ import Button from "@/shared/components/atoms/button";
 import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNavigation";
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance";
 import { TVA, type CreateProductDTO } from "@/shared/types/product.types";
-import { Box, Flex, Heading, Text, VStack } from "@chakra-ui/react";
+import { Box, Flex, Heading, VStack } from "@chakra-ui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -101,9 +101,6 @@ const CreateProductPage = () => {
         <Heading size="lg" fontWeight="semibold">
           New Product
         </Heading>
-        <Text color="text.secondary" fontSize="sm">
-          Complete product details step by step.
-        </Text>
       </VStack>
 
       <Box as="form" id="create-product-form" onSubmit={handleSubmit(onSubmit)}>
