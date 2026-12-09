@@ -462,7 +462,7 @@ const DesignationExplorer = () => {
                         <VStack align="stretch" gap={0}>
                             {designationLots.map(lot => {
                                 const isSelected = lot.id === selectedLotId
-                                const productsCount = lot._count?.products ?? 0
+                                const productsCount = lot._count?.items ?? 0
                                 const status = lot.specificationsId ? "Active" : "No spec"
 
                                 return (
@@ -580,17 +580,27 @@ const DesignationExplorer = () => {
                                                 size="sm"
                                             />
                                         </HStack>
-                                        <SimpleGrid columns={{ base: 1, sm: 2 }} gap={1} mt={1}>
-                                            <Text fontSize="xs" color="neutral.700">
-                                                Unit: {product.unit}
-                                            </Text>
-                                            <Text fontSize="xs" color="neutral.700">
-                                                Price: {product.unitPrice} DA
-                                            </Text>
-                                            <Text fontSize="xs" color="neutral.700">
-                                                Qte: {product.quantityMin} - {product.quantityMax}
-                                            </Text>
-                                        </SimpleGrid>
+                                                                                {(() => {
+                                            // A product can be in several lots: show the line for this lot.
+                                            const line = product.lotItems?.find(item => item.lotId === selectedLotId)
+                                            return (
+                                                <SimpleGrid columns={{ base: 1, sm: 2 }} gap={1} mt={1}>
+                                                    <Text fontSize="xs" color="neutral.700">
+                                                        Unit: {product.unit}
+                                                    </Text>
+                                                    {line && (
+                                                        <Text fontSize="xs" color="neutral.700">
+                                                            Qte: {line.quantityMin} - {line.quantityMax}
+                                                        </Text>
+                                                    )}
+                                                    {line?.evaluationPrice != null && (
+                                                        <Text fontSize="xs" color="neutral.700">
+                                                            Estimate: {Number(line.evaluationPrice).toFixed(2)} DA
+                                                        </Text>
+                                                    )}
+                                                </SimpleGrid>
+                                            )
+                                        })()}
                                     </Box>
                                 </Flex>
                             ))}

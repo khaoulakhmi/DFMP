@@ -46,7 +46,7 @@ const MarketLotCard = ({ lot }: Props) => {
             <InfoRow label={t("markets.detail.specification")} value={specificationValue} isLoading={isLoading} />
             <InfoRow
                 label={t("markets.detail.products")}
-                value={full?.products ? t("markets.detail.productCount", { count: full.products.length }) : "—"}
+                value={full?.items ? t("markets.detail.productCount", { count: full.items.length }) : "—"}
                 isLoading={isLoading}
             />
             {specification && (

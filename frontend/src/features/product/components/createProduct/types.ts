@@ -3,12 +3,10 @@ import { TVA } from "@/shared/types/product.types"
 export type ProductForm = {
     name: string
     unit: string
-    unitPrice: number
-    providerPrice?: number
-    evaluationPrice?: number
-    quantityMin: number
-    quantityMax: number
     tva: TVA
     designationId: string
-    lotId?: string
 }
+
+export const UNIT_OPTIONS = [
+    "Kg", "Litre", "Piece", "Boite", "Carton", "Sac", "Tonne", "m2", "m3", "Unite",
+]

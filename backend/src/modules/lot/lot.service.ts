@@ -17,9 +17,6 @@ export const LotService = {
                 name: lotData.name,
                 designationId: lotData.designationId,
                 specificationsId: lotData.specificationsId ?? null,
-                products: lotData.productIds ? {
-                    connect: lotData.productIds.map(id => ({ id }))
-                } : undefined
             }
         });
     },
@@ -69,18 +66,7 @@ export const LotService = {
                 }
             }
 
-            // Every supplied product must exist.
-            if (lotData.productIds !== undefined) {
-                const ids = [...new Set(lotData.productIds)];
-
-                const count = await tx.product.count({
-                    where: { id: { in: ids } },
-                });
-
-                if (count !== ids.length) {
-                    throw invalidReferenceError();
-                }
-            }
+            
 
             return tx.lot.update({
                 where: { id: lotId },
@@ -88,11 +74,6 @@ export const LotService = {
                     name: lotData.name,
                     designationId: lotData.designationId,
                     specificationsId: lotData.specificationsId,
-                    products: lotData.productIds !== undefined
-                        ? {
-                            set: lotData.productIds.map(id => ({ id })),
-                        }
-                        : undefined,
                 },
             });
         });
@@ -104,12 +85,14 @@ export const LotService = {
     },
 
     getLotById: async (lotId: number) => {
-        // Logic to get a lot by ID
         return await prisma.lot.findUnique({
             where: { id: lotId },
             include: {
                 designation: true,
-                products: true,
+                items: {
+                    include: { product: true },
+                    orderBy: { id: "asc" },
+                },
                 specifications: {
                     include: {
                         tendering: true,
@@ -118,7 +101,6 @@ export const LotService = {
             },
         });
     },
-
     getAllLots: async (query: LotListQuery) => {
         const {
             page,
@@ -173,7 +155,7 @@ export const LotService = {
                                 tendering: true,
                             },
                         },
-                        _count: { select: { products: true } },
+                        _count: { select: { items: true } },
                     },
                 }),
                 prisma.lot.count({ where }),

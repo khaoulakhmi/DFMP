@@ -36,9 +36,8 @@ const LotDetailPage = () => {
     }
 
     const spec = lot.specifications as SpecificationDetails | null | undefined
-    // The lot detail endpoint returns all of the lot's products.
-    const lotProducts = lot.products ?? []
-    const productCount = lotProducts.length
+    const lotItems = lot.items ?? []
+    const productCount = lotItems.length
     const marketCount = lot.specificationsId ? 1 : 0
     const invoiceCount = productCount + marketCount
 
@@ -56,7 +55,7 @@ const LotDetailPage = () => {
 
             <VStack align="stretch" gap={7}>
                 <SpecificationSection lot={lot} spec={spec} />
-                <ProductsSection lot={lot} products={lotProducts} />
+                <ProductsSection lot={lot} items={lotItems} />
                 <MarketsSection lot={lot} marketCount={marketCount} />
             </VStack>
         </Box>

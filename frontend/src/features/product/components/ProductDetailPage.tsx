@@ -18,7 +18,6 @@ const tvaLabels: Record<TVA, string> = {
     NINETEEN: "TVA 19%",
 }
 
-const tvaRate = (tva: TVA) => tva === "NINETEEN" ? 0.19 : tva === "NINE" ? 0.09 : 0
 
 const ProductDetailPage = () => {
     const { id } = useParams<{ id: string }>()
@@ -63,8 +62,6 @@ const ProductDetailPage = () => {
         return <Box p={6} bg="error.50" borderRadius="xl"><Text color="error.600">Product not found.</Text></Box>
     }
 
-    const priceTtc = product.unitPrice * (1 + tvaRate(product.tva))
-    const margin = product.unitPrice - product.providerPrice
 
     return (
         <Box p={{ base: 0, md: 6 }}>
@@ -114,9 +111,6 @@ const ProductDetailPage = () => {
                                 <Text fontSize="lg" fontWeight="bold" color="neutral.900">{product.name}</Text>
                                 <Badge label={tvaLabels[product.tva]} variant="warning" tone="subtle" />
                             </HStack>
-                            <Text fontSize="sm" color="neutral.700">
-                                {product.lot?.name ?? `Lot ${product.lotId}`} - Designation: {product.designation?.name ?? product.designationId}
-                            </Text>
                         </Box>
                     </HStack>
                     <Box color="neutral.500"><FiMoreHorizontal /></Box>
@@ -125,10 +119,10 @@ const ProductDetailPage = () => {
                 <SimpleGrid columns={{ base: 1, sm: 2, md: 4 }} borderBottom="1px solid" borderColor="neutral.200">
                     {[
                         ["Unit", product.unit],
-                        ["Unit price", `${product.unitPrice} DA`],
-                        ["Provider price", `${product.providerPrice} DA`],
-                        ["Evaluation price", `${product.evaluationPrice} DA`],
-                    ].map(([label, value]) => (
+                        ["TVA", tvaLabels[product.tva].replace("TVA ", "")],
+                        ["Designation", product.designation?.name ?? String(product.designationId)],
+                        ["Used in lots", String(product.lotItems?.length ?? 0)],
+                    ].map(([label, value]) =>  (
                         <Box key={label} p={5} textAlign="center" borderEnd={{ md: "1px solid" }} borderBottom={{ base: "1px solid", sm: "0" }} borderColor="neutral.200">
                             <Text fontSize="xs" color="neutral.600">{label}</Text>
                             <Text mt={1} fontSize="lg" fontWeight="bold">{value}</Text>
@@ -136,39 +130,30 @@ const ProductDetailPage = () => {
                     ))}
                 </SimpleGrid>
 
-                <Box p={5} borderBottom="1px solid" borderColor="neutral.200">
-                    <Flex justify="space-between" mb={2}>
-                        <Text fontSize="sm" fontWeight="semibold">Authorized quantity</Text>
-                    </Flex>
-                    <Box h="1.5" bg="neutral.100" borderRadius="full" position="relative">
-                        <Box position="absolute" left="5%" right="8%" top="0" bottom="0" bg="success.700" borderRadius="full" />
-                    </Box>
-                    <Flex justify="space-between" mt={2}>
-                        <Text fontSize="sm" fontWeight="semibold">Min<br />{product.quantityMin} {product.unit}</Text>
-                        <Text fontSize="sm" fontWeight="semibold" textAlign="right">Max<br />{product.quantityMax} {product.unit}</Text>
-                    </Flex>
-                </Box>
-
-                <VStack align="stretch" gap={3} p={5} borderBottom="1px solid" borderColor="neutral.200">
-                    <Flex justify="space-between" gap={3} wrap="wrap"><Text>TVA applied</Text><Text fontWeight="bold">{tvaLabels[product.tva].replace("TVA ", "")}</Text></Flex>
-                    <Flex justify="space-between" gap={3} wrap="wrap"><Text>Price TTC</Text><Text fontWeight="bold">{priceTtc.toFixed(2)} DA</Text></Flex>
-                    <Flex justify="space-between" gap={3} wrap="wrap"><Text>Provider margin</Text><Text fontWeight="bold" color="success.700">+{margin.toFixed(2)} DA / {product.unit}</Text></Flex>
-                    <Flex justify="space-between">
-                        <Text>Parent lot</Text>
-                        <HStack gap={1} color="primary.700">
-                            <Text>{product.lot?.name ?? product.lotId}</Text>
-                            <FiExternalLink />
-                        </HStack>
-                    </Flex>
-                    <Flex justify="space-between">
-                        <Text>Designation</Text>
-                        <HStack gap={1} color="primary.700">
-                            <Text>{product.designation?.name ?? product.designationId}</Text>
-                            <FiExternalLink />
-                        </HStack>
-                    </Flex>
+                                <VStack align="stretch" gap={3} p={5} borderBottom="1px solid" borderColor="neutral.200">
+                    <Text fontSize="sm" fontWeight="semibold">Lots using this product</Text>
+                    {(product.lotItems ?? []).length === 0 ? (
+                        <Text fontSize="sm" color="neutral.500">This product is not in any lot yet.</Text>
+                    ) : (
+                        (product.lotItems ?? []).map(item => (
+                            <Flex key={item.id} justify="space-between" gap={3} wrap="wrap">
+                                <HStack
+                                    gap={1}
+                                    color="primary.700"
+                                    cursor="pointer"
+                                    onClick={() => navigate(`/lots/${item.lot.id}`)}
+                                >
+                                    <Text>{item.lot.name}</Text>
+                                    <FiExternalLink />
+                                </HStack>
+                                <Text fontSize="sm">
+                                    {item.quantityMin}–{item.quantityMax} {product.unit}
+                                    {item.evaluationPrice !== null && ` · estimate ${Number(item.evaluationPrice).toFixed(2)} DA`}
+                                </Text>
+                            </Flex>
+                        ))
+                    )}
                 </VStack>
-
                 <SimpleGrid columns={{ base: 1, md: 3 }} gap={3} p={5}>
                     {canManage && (
                         <Button variant="secondary" onClick={() => navigate(`/products/${product.id}/edit`)}>

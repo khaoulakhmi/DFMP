@@ -31,7 +31,7 @@ export const DashboardService = {
                 prisma.lot.count(),
                 prisma.lot.count({ where: { specificationsId: { not: null } } }),
                 prisma.product.count(),
-                prisma.product.count({ where: { lotId: null } }),
+                prisma.product.count({ where: { lotItems: { none: {} } } }),
                 prisma.specifications.count(),
             ],
             { isolationLevel: "RepeatableRead" },

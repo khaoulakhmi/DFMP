@@ -92,7 +92,7 @@ const SpecificationOverview = ({ specification }: SpecificationOverviewProps) =>
                                         >
                                             <RouterLink to={`/lots/${lot.id}`}>{lot.name}</RouterLink>
                                         </Text>
-                                        <Text fontSize="xs" color="neutral.500">{lot.products?.length ?? 0} products</Text>
+                                        <Text fontSize="xs" color="neutral.500">{lot._count?.items ?? 0} products</Text>
                                     </Box>
                                     <HStack color="primary.700" fontSize="sm">
                                         <FiGrid />

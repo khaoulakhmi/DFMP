@@ -3,7 +3,7 @@ import type { ListParams, PaginatedResponse } from "@/shared/types/pagination.ty
 import api from "./axios"
 import { toQueryParams } from "./queryParams"
 
-export type ProductSortField = "name" | "unit" | "unitPrice" | "createdAt"
+export type ProductSortField = "name" | "unit"  | "createdAt"
 
 export type ProductListParams = ListParams<ProductSortField> & {
     designationId?: number | undefined
