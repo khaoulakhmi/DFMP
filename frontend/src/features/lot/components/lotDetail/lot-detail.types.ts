@@ -41,3 +41,36 @@ export const formatMoney = (value?: number | null) => {
         maximumFractionDigits: 0,
     }).format(value)} DA`
 }
+
+
+// What the user types in the quantity/estimate fields (inputs always give strings).
+export type LotItemDraft = {
+    quantityMin: string
+    quantityMax: string
+    evaluationPrice: string
+}
+
+export const emptyLotItemDraft: LotItemDraft = { quantityMin: "", quantityMax: "", evaluationPrice: "" }
+
+const isWholeNumber = (value: string) => /^\d+$/.test(value.trim())
+
+// Same rules as the backend; returns the problem to show, or null if valid.
+export const lotItemDraftError = (draft: LotItemDraft): string | null => {
+    if (!isWholeNumber(draft.quantityMin) || !isWholeNumber(draft.quantityMax)) {
+        return "Les quantités doivent être des nombres entiers positifs."
+    }
+    if (Number(draft.quantityMin) > Number(draft.quantityMax)) {
+        return "La quantité min ne peut pas dépasser la quantité max."
+    }
+    const price = draft.evaluationPrice.trim()
+    if (price !== "" && (Number.isNaN(Number(price)) || Number(price) < 0)) {
+        return "L'estimation doit être un montant positif."
+    }
+    return null
+}
+
+export const lotItemDraftToPayload = (draft: LotItemDraft) => ({
+    quantityMin: Number(draft.quantityMin),
+    quantityMax: Number(draft.quantityMax),
+    evaluationPrice: draft.evaluationPrice.trim() === "" ? null : Number(draft.evaluationPrice),
+})
