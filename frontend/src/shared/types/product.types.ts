@@ -11,6 +11,9 @@ export type TVA = typeof TVA[keyof typeof TVA]
 export type ProductLotLink = {
     id: number
     lotId: number
+    quantityMin: number
+    quantityMax: number
+    evaluationPrice: string | null
     lot: { id: number; name: string }
 }
 

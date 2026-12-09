@@ -6,3 +6,7 @@ export type ProductForm = {
     tva: TVA
     designationId: string
 }
+
+export const UNIT_OPTIONS = [
+    "Kg", "Litre", "Piece", "Boite", "Carton", "Sac", "Tonne", "m2", "m3", "Unite",
+]

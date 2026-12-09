@@ -112,9 +112,6 @@ const CreateProductModal = ({
         const payload: CreateProductDTO = {
             name: data.name.trim(),
             unit: data.unit.trim(),
-            unitPrice: Number(data.unitPrice),
-            providerPrice: Number(data.providerPrice),
-            evaluationPrice: Number(data.evaluationPrice),
             quantityMin: Number(data.quantityMin),
             quantityMax: Number(data.quantityMax),
             tva: data.tva,

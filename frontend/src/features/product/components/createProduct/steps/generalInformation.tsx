@@ -10,12 +10,14 @@ import {
 } from "react-hook-form";
 import type { ProductForm } from "../types";
 import { TVA } from "@/shared/types/product.types";
+import type { Designation } from "@/shared/types/designation.types"
 
 interface GeneralStepProps {
   register: UseFormRegister<ProductForm>;
   control: Control<ProductForm>;
   errors: FieldErrors<ProductForm>;
   unitOptions: string[];
+  selectedDesignation?: Designation | null
 }
 
 const required = (label: string) => `${label} is required`;
@@ -25,6 +27,7 @@ const GeneralStep = ({
   control,
   errors,
   unitOptions,
+  selectedDesignation,
 }: GeneralStepProps) => {
   return (
     <VStack gap={4} align="stretch">
@@ -88,6 +91,7 @@ const GeneralStep = ({
             label="Designation"
             placeholder="Select designation"
             error={errors.designationId?.message}
+            selectedItem={selectedDesignation ?? null}
             required
             showRequiredIndicator
             value={field.value}

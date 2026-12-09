@@ -8,20 +8,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import GeneralInfo from "./steps/generalInformation";
-import type { ProductForm } from "./types";
+import {UNIT_OPTIONS, type ProductForm } from "./types";
 
-const UNIT_OPTIONS = [
-  "Kg",
-  "Litre",
-  "Piece",
-  "Boite",
-  "Carton",
-  "Sac",
-  "Tonne",
-  "m2",
-  "m3",
-  "Unite",
-];
 
 const CreateProductPage = () => {
   const navigate = useNavigate();
