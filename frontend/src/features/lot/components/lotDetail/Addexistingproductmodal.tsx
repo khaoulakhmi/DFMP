@@ -219,7 +219,8 @@ const AddExistingProductModal = ({ open, onClose, lotId }: Props) => {
                 Ajouter un produit existant
               </Text>
               <Text fontSize="xs" color="neutral.600" mt={0.5}>
-                Selectionnez un ou plusieurs produits a affecter a ce lot
+                Sélectionnez des produits, puis indiquez leurs quantités pour ce
+                lot
               </Text>
             </Box>
             <Button
@@ -523,7 +524,11 @@ const AddExistingProductModal = ({ open, onClose, lotId }: Props) => {
                   type="button"
                   variant="primary"
                   size="sm"
-                  disabled={selected.size === 0 || assignMutation.isPending}
+                  disabled={
+                    selected.size === 0 ||
+                    hasInvalidDraft ||
+                    assignMutation.isPending
+                  }
                   onClick={handleConfirm}
                 >
                   {assignMutation.isPending ? (
