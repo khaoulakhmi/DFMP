@@ -28,7 +28,7 @@ const include = {
     lots: {
         include: {
             designation: true,
-            products: true,
+            _count: { select: { items: true } },
         },
     },
     tendering: true,

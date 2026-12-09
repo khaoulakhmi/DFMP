@@ -1,4 +1,6 @@
-import type { CreateLotDTO, Lot, UpdateLotDTO } from "@/shared/types/lot.types"
+import type {
+    AddLotItemDTO, CreateLotDTO, Lot, LotItem, UpdateLotDTO, UpdateLotItemDTO,
+} from "@/shared/types/lot.types"
 import type { ListParams, PaginatedResponse } from "@/shared/types/pagination.types"
 import api from "./axios"
 import { toQueryParams } from "./queryParams"
@@ -36,5 +38,18 @@ export const lotApi = {
 
     delete: async (id: string | number): Promise<void> => {
         await api.delete(`/lots/${id}`)
+    },
+    addItem: async (lotId: number, item: AddLotItemDTO): Promise<LotItem> => {
+        const { data } = await api.post<LotItem>(`/lots/${lotId}/items`, item)
+        return data
+    },
+
+    updateItem: async (lotId: number, itemId: number, item: UpdateLotItemDTO): Promise<LotItem> => {
+        const { data } = await api.put<LotItem>(`/lots/${lotId}/items/${itemId}`, item)
+        return data
+    },
+
+    removeItem: async (lotId: number, itemId: number): Promise<void> => {
+        await api.delete(`/lots/${lotId}/items/${itemId}`)
     },
 }

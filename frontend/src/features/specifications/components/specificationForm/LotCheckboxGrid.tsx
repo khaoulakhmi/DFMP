@@ -11,7 +11,7 @@ type LotCheckboxGridProps = {
     knownLots?: Lot[] | undefined
 }
 
-const productCount = (lot: Lot) => lot._count?.products ?? lot.products?.length ?? 0
+const productCount = (lot: Lot) => lot._count?.items ?? lot.items?.length ?? 0
 
 /**
  * Lots of the selected designation, searched and paged on the server.

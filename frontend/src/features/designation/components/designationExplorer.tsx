@@ -462,7 +462,7 @@ const DesignationExplorer = () => {
                         <VStack align="stretch" gap={0}>
                             {designationLots.map(lot => {
                                 const isSelected = lot.id === selectedLotId
-                                const productsCount = lot._count?.products ?? 0
+                                const productsCount = lot._count?.items ?? 0
                                 const status = lot.specificationsId ? "Active" : "No spec"
 
                                 return (
