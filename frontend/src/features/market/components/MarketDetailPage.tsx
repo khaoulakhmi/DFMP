@@ -15,6 +15,7 @@ import MarketInvoicesCard from "./detail/MarketInvoicesCard"
 import MarketLotCard from "./detail/MarketLotCard"
 import MarketSupplierCard from "./detail/MarketSupplierCard"
 import MarketVisasTimeline from "./detail/MarketVisasTimeline"
+import MarketPricesCard from "./detail/MarketPricesCard"
 
 // Route ids are positive integers; anything else cannot exist.
 const parseMarketId = (value: string | undefined) => {
@@ -113,6 +114,11 @@ const MarketDetailPage = () => {
                     <MarketContractCard market={market} canManage={canManage} />
                     <MarketInvoicesCard count={market._count.invoices} />
                 </SimpleGrid>
+                                <MarketPricesCard
+                    key={market.updatedAt + (market.items ?? []).map(item => `${item.lotItemId}:${item.unitPrice}`).join(",")}
+                    market={market}
+                    canManage={canManage}
+                />
 
                 <MarketRelationsCard market={market} />
 
