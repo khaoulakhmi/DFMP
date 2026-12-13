@@ -1,6 +1,6 @@
 import prisma from "../../config/prisma";
 import type { Prisma } from "../../generated/prisma/client";
-import type { MarketListQuery } from "./market.validation";
+import type { MarketListQuery, SetMarketItemsDTO } from "./market.validation";
 import { toDate, toMarketUpdateData } from "./market.data";
 import { pageToSkip, paginate } from "../../utils/pagination";
 import type {
@@ -28,6 +28,7 @@ import {
     lifecycleErrors,
     startOfUtcDay,
 } from "./market.lifecycle";
+import { computeMarketAmounts, setMarketItems } from "./market.items";
 
 // Summary of a linked Market (predecessor / replacement).
 const linkedMarketSelect = {
@@ -69,7 +70,12 @@ const marketInclude = {
 // The detail view also returns the full renewal history, newest first.
 const marketDetailInclude = {
     ...marketInclude,
+    lot: { select: { id: true, name: true, _count: { select: { items: true } } } },
     renewals: { orderBy: [{ createdAt: "desc" }, { id: "desc" }] },
+    items: {
+        include: { lotItem: { include: { product: true } } },
+        orderBy: { lotItemId: "asc" },
+    },
 } satisfies Prisma.MarketInclude;
 
 type MarketWithRelations = Prisma.MarketGetPayload<{ include: typeof marketInclude }>;
@@ -107,13 +113,17 @@ export const MarketService = {
         return withLifecycle(market);
     },
 
-    async getMarketById(id: number) {
+            async getMarketById(id: number) {
         const market = await prisma.market.findUnique({
             where: { id },
             include: marketDetailInclude,
         });
+        if (!market) return null;
 
-        return market ? withLifecycle(market) : null;
+        return { ...withLifecycle(market), amounts: computeMarketAmounts(market.items) };
+    },
+        async setMarketItems(id: number, data: SetMarketItemsDTO) {
+        return setMarketItems(id, data);
     },
 
     async getAllMarkets(query: MarketListQuery) {

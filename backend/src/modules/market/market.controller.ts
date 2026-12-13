@@ -13,6 +13,22 @@ const mapPrismaError = createPrismaErrorMapper("Market", {
 });
 
 export const MarketController = {
+
+        async setMarketItems(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const items = await MarketService.setMarketItems(id, req.body);
+
+            res.status(200).json(items);
+        } catch (error: unknown) {
+            next(mapPrismaError(error, "update"));
+        }
+    },
+    
     async createMarket(
         req: Request,
         res: Response,

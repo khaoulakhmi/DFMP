@@ -10,6 +10,7 @@ import {
     marketIdSchema,
     renewMarketSchema,
     replaceMarketSchema,
+    setMarketItemsSchema,
     updateMarketSchema,
     updateMarketStatusSchema,
 } from "./market.validation";
@@ -87,5 +88,11 @@ marketRouter.delete(
     validate(marketIdSchema),
     MarketController.deleteMarket,
 );
-
+// The market's price list (BPU): replaced as a whole, only while pending.
+marketRouter.put(
+    "/:id/items",
+    canManageMarkets,
+    validate(setMarketItemsSchema),
+    MarketController.setMarketItems,
+);
 export default marketRouter; 

@@ -11,6 +11,7 @@ import {
     positiveIntegerQuery,
     sortOrderSchema,
 } from "../../utils/pagination";
+import { amountSchema } from "../../utils/amount";
 
 // Accept YYYY-MM-DD, an ISO datetime with timezone, or a Date.
 const dateSchema = z.union([
@@ -129,3 +130,16 @@ export const updateMarketStatusSchema = z.object({
         status: z.enum(["APPROVED", "REJECTED"]),
     }).strict(),
 });
+
+// The full price list (BPU) of a market: one price per lot line.
+export const setMarketItemsSchema = z.object({
+    params: intIdParams,
+    body: z.object({
+        items: z.array(z.object({
+            lotItemId: intIdSchema,
+            unitPrice: amountSchema,
+        }).strict()),
+    }).strict(),
+});
+
+export type SetMarketItemsDTO = z.infer<typeof setMarketItemsSchema>["body"];
