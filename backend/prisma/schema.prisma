@@ -202,14 +202,6 @@ model Tendering {
   avsStatus         AVSStatus? // A.V.S. Fondu / Non fondu
 }
 
-// Administrative Visas [1, 2]
-
-// Contract period. Nullable only for markets created before it existed;
-// the API requires both for new markets. endDate is the last day covered
-// and moves forward with each renewal (history in MarketRenewal).
-
-// Replacement: a new deal (other provider) that follows this one.
-// Unique, so a market has at most one replacement.
 model Market {
   id           Int      @id @default(autoincrement()) // Marché [1, 2]
   marketNumber String   @unique // N° du Marché
@@ -219,16 +211,23 @@ model Market {
   lot          Lot      @relation(fields: [lotId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   date         DateTime
 
-  depositDate         DateTime?
-  visaNumberCM        String? // N° visa C.M.
-  visaDateCM          DateTime? // Date visa C.M.
-  visaNumberCF        String? // N° visa C.F. (Contrôle Financier)
-  visaDateCF          DateTime? // Date visa C.F.
-  startDate           DateTime?
-  endDate             DateTime?
-  predecessorMarketId Int?      @unique
-  predecessor         Market?   @relation("MarketReplacement", fields: [predecessorMarketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  successor           Market?   @relation("MarketReplacement")
+  // Administrative Visas [1, 2]
+  depositDate  DateTime?
+  visaNumberCM String? // N° visa C.M.
+  visaDateCM   DateTime? // Date visa C.M.
+  visaNumberCF String? // N° visa C.F. (Contrôle Financier)
+  visaDateCF   DateTime? // Date visa C.F.
+  // Contract period. Nullable only for markets created before it existed;
+  // the API requires both for new markets. endDate is the last day covered
+  // and moves forward with each renewal (history in MarketRenewal).
+  startDate    DateTime?
+  endDate      DateTime?
+  // Replacement: a new deal (other provider) that follows this one.
+  // Unique, so a market has at most one replacement.
+
+  predecessorMarketId Int?    @unique
+  predecessor         Market? @relation("MarketReplacement", fields: [predecessorMarketId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  successor           Market? @relation("MarketReplacement")
 
   renewals  MarketRenewal[]
   invoices  Invoice[]
