@@ -1,6 +1,6 @@
 import prisma from "../../config/prisma";
 import type { Prisma } from "../../generated/prisma/client";
-import type { MarketListQuery } from "./market.validation";
+import type { MarketListQuery, SetMarketItemsDTO } from "./market.validation";
 import { toDate, toMarketUpdateData } from "./market.data";
 import { pageToSkip, paginate } from "../../utils/pagination";
 import type {
@@ -28,6 +28,7 @@ import {
     lifecycleErrors,
     startOfUtcDay,
 } from "./market.lifecycle";
+import { computeMarketAmounts, setMarketItems } from "./market.items";
 
 // Summary of a linked Market (predecessor / replacement).
 const linkedMarketSelect = {
@@ -69,10 +70,19 @@ const marketInclude = {
 // The detail view also returns the full renewal history, newest first.
 const marketDetailInclude = {
     ...marketInclude,
+    lot: {
+        select: { id: true, name: true, _count: { select: { items: true } } },
+    },
     renewals: { orderBy: [{ createdAt: "desc" }, { id: "desc" }] },
+    items: {
+        include: { lotItem: { include: { product: true } } },
+        orderBy: { lotItemId: "asc" },
+    },
 } satisfies Prisma.MarketInclude;
 
-type MarketWithRelations = Prisma.MarketGetPayload<{ include: typeof marketInclude }>;
+type MarketWithRelations = Prisma.MarketGetPayload<{
+    include: typeof marketInclude;
+}>;
 
 // Every response carries the derived contract lifecycle.
 const withLifecycle = <T extends MarketWithRelations>(market: T) => ({
@@ -80,11 +90,12 @@ const withLifecycle = <T extends MarketWithRelations>(market: T) => ({
     lifecycle: computeLifecycle(market),
 });
 
-const sameDay = (a: Date, b: Date) => startOfUtcDay(a).getTime() === startOfUtcDay(b).getTime();
+const sameDay = (a: Date, b: Date) =>
+    startOfUtcDay(a).getTime() === startOfUtcDay(b).getTime();
 
 export const MarketService = {
     async createMarket(data: CreateMarketDTO) {
-        const market = await runSerializableTransaction(async tx => {
+        const market = await runSerializableTransaction(async (tx) => {
             // A Market requires a Lot with a Cahier de Charge.
             await assertLotHasSpecification(tx, data.lotId);
 
@@ -112,8 +123,15 @@ export const MarketService = {
             where: { id },
             include: marketDetailInclude,
         });
+        if (!market) return null;
 
-        return market ? withLifecycle(market) : null;
+        return {
+            ...withLifecycle(market),
+            amounts: computeMarketAmounts(market.items),
+        };
+    },
+    async setMarketItems(id: number, data: SetMarketItemsDTO) {
+        return setMarketItems(id, data);
     },
 
     async getAllMarkets(query: MarketListQuery) {
@@ -192,11 +210,16 @@ export const MarketService = {
             { isolationLevel: "RepeatableRead" },
         );
 
-        return paginate(data.map(market => withLifecycle(market)), total, page, pageSize);
+        return paginate(
+            data.map((market) => withLifecycle(market)),
+            total,
+            page,
+            pageSize,
+        );
     },
 
     async updateMarket(id: number, data: UpdateMarketDTO) {
-        const market = await runSerializableTransaction(async tx => {
+        const market = await runSerializableTransaction(async (tx) => {
             const market = await tx.market.findUnique({
                 where: { id },
                 select: {
@@ -227,13 +250,9 @@ export const MarketService = {
                 data.providerId !== market.providerId;
 
             const lotChanged =
-                data.lotId !== undefined &&
-                data.lotId !== market.lotId;
+                data.lotId !== undefined && data.lotId !== market.lotId;
 
-            if (
-                market._count.invoices > 0 &&
-                (providerChanged || lotChanged)
-            ) {
+            if (market._count.invoices > 0 && (providerChanged || lotChanged)) {
                 throw conflictError(
                     "MARKET_RELATION_LOCKED",
                     "Cannot change the Provider or Lot of a Market with invoices",
@@ -244,11 +263,21 @@ export const MarketService = {
             if (lotChanged && data.lotId !== undefined) {
                 await assertLotHasSpecification(tx, data.lotId);
             }
+            // The prices belong to the old lot's lines: clear them, the new lot needs its own.
+            if (lotChanged) {
+                await tx.marketItem.deleteMany({ where: { marketId: id } });
+            }
 
             // The resulting period must be complete (both dates) and ordered.
             if (data.startDate !== undefined || data.endDate !== undefined) {
-                const startDate = data.startDate !== undefined ? toDate(data.startDate) : market.startDate;
-                const endDate = data.endDate !== undefined ? toDate(data.endDate) : market.endDate;
+                const startDate =
+                    data.startDate !== undefined
+                        ? toDate(data.startDate)
+                        : market.startDate;
+                const endDate =
+                    data.endDate !== undefined
+                        ? toDate(data.endDate)
+                        : market.endDate;
 
                 if (!startDate || !endDate) {
                     throw lifecycleErrors.invalidPeriod();
@@ -268,7 +297,7 @@ export const MarketService = {
     },
 
     async updateMarketStatus(id: number, data: UpdateMarketStatusDTO) {
-        const market = await runSerializableTransaction(async tx => {
+        const market = await runSerializableTransaction(async (tx) => {
             const market = await tx.market.findUnique({
                 where: { id },
                 select: { status: true },
@@ -302,7 +331,7 @@ export const MarketService = {
      * new end dates are kept in MarketRenewal; invoices are not touched.
      */
     async renewMarket(id: number, data: RenewMarketDTO, today = new Date()) {
-        await runSerializableTransaction(async tx => {
+        await runSerializableTransaction(async (tx) => {
             const market = await tx.market.findUnique({
                 where: { id },
                 select: {
@@ -328,9 +357,13 @@ export const MarketService = {
                 throw lifecycleErrors.changed();
             }
 
-            const newEndDate = data.newEndDate !== undefined
-                ? toDate(data.newEndDate)
-                : addMonths(previousEndDate, data.extensionMonths as number);
+            const newEndDate =
+                data.newEndDate !== undefined
+                    ? toDate(data.newEndDate)
+                    : addMonths(
+                          previousEndDate,
+                          data.extensionMonths as number,
+                      );
 
             if (newEndDate.getTime() <= previousEndDate.getTime()) {
                 throw lifecycleErrors.invalidRenewalEnd();
@@ -341,9 +374,14 @@ export const MarketService = {
                     marketId: id,
                     previousEndDate,
                     newEndDate,
-                    extensionMonths: data.newEndDate !== undefined ? null : data.extensionMonths ?? null,
+                    extensionMonths:
+                        data.newEndDate !== undefined
+                            ? null
+                            : (data.extensionMonths ?? null),
                     reference: data.reference ?? null,
-                    decisionDate: data.decisionDate ? toDate(data.decisionDate) : null,
+                    decisionDate: data.decisionDate
+                        ? toDate(data.decisionDate)
+                        : null,
                 },
             });
 
@@ -361,7 +399,7 @@ export const MarketService = {
      * lot, linked to the old one. The old Market is never modified.
      */
     async replaceMarket(id: number, data: ReplaceMarketDTO) {
-        const replacement = await runSerializableTransaction(async tx => {
+        const replacement = await runSerializableTransaction(async (tx) => {
             const previous = await tx.market.findUnique({
                 where: { id },
                 select: {
@@ -408,7 +446,7 @@ export const MarketService = {
 
     // Records the contract period of a Market created before periods existed. Allowed once.
     async setContractPeriod(id: number, data: ContractPeriodDTO) {
-        const market = await runSerializableTransaction(async tx => {
+        const market = await runSerializableTransaction(async (tx) => {
             const market = await tx.market.findUnique({
                 where: { id },
                 select: { startDate: true, endDate: true },
@@ -437,7 +475,7 @@ export const MarketService = {
     },
 
     async deleteMarket(id: number) {
-        return runSerializableTransaction(async tx => {
+        return runSerializableTransaction(async (tx) => {
             const market = await tx.market.findUnique({
                 where: { id },
                 select: {

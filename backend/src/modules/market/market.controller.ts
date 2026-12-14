@@ -13,11 +13,18 @@ const mapPrismaError = createPrismaErrorMapper("Market", {
 });
 
 export const MarketController = {
-    async createMarket(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async setMarketItems(req: Request, res: Response, next: NextFunction) {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const items = await MarketService.setMarketItems(id, req.body);
+
+            res.status(200).json(items);
+        } catch (error: unknown) {
+            next(mapPrismaError(error, "update"));
+        }
+    },
+
+    async createMarket(req: Request, res: Response, next: NextFunction) {
         try {
             const market = await MarketService.createMarket(req.body);
 
@@ -43,11 +50,7 @@ export const MarketController = {
         }
     },
 
-    async getMarketById(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async getMarketById(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
             const market = await MarketService.getMarketById(id);
@@ -62,11 +65,7 @@ export const MarketController = {
         }
     },
 
-    async updateMarket(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async updateMarket(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
             const market = await MarketService.updateMarket(id, req.body);
@@ -77,18 +76,11 @@ export const MarketController = {
         }
     },
 
-    async updateMarketStatus(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async updateMarketStatus(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
 
-            const market = await MarketService.updateMarketStatus(
-                id,
-                req.body,
-            );
+            const market = await MarketService.updateMarketStatus(id, req.body);
 
             res.status(200).json(market);
         } catch (error: unknown) {
@@ -96,11 +88,7 @@ export const MarketController = {
         }
     },
 
-    async renewMarket(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async renewMarket(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
             const market = await MarketService.renewMarket(id, req.body);
@@ -111,11 +99,7 @@ export const MarketController = {
         }
     },
 
-    async replaceMarket(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async replaceMarket(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
             const market = await MarketService.replaceMarket(id, req.body);
@@ -126,11 +110,7 @@ export const MarketController = {
         }
     },
 
-    async setContractPeriod(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async setContractPeriod(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
             const market = await MarketService.setContractPeriod(id, req.body);
@@ -141,11 +121,7 @@ export const MarketController = {
         }
     },
 
-    async deleteMarket(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ) {
+    async deleteMarket(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseIntIdParam(req.params.id);
 
