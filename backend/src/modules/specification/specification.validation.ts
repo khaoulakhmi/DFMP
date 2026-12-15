@@ -77,3 +77,31 @@ export const getSpecificationsSchema = z.object({
 
 export type SpecificationListQuery =
     z.infer<typeof specificationListQuerySchema>;
+
+    const optionalJournal = z.string().trim().min(1).nullable().optional();
+
+// One publication in the newspapers (P-5). At least one printed newspaper with its date.
+export const publishSpecificationSchema = z.object({
+    params: intIdParams,
+    body: z.object({
+        arabicJournal: optionalJournal,
+        arabicDate: optionalDate,
+        frenchJournal: optionalJournal,
+        frenchDate: optionalDate,
+        arabicOnlineJournal: optionalJournal,
+        frenchOnlineJournal: optionalJournal,
+    }).strict().refine(
+        body => Boolean(body.arabicJournal && body.arabicDate) || Boolean(body.frenchJournal && body.frenchDate),
+        { message: "Give at least one newspaper with its publication date", path: ["arabicJournal"] },
+    ),
+});
+
+export const updateSpecificationStatusSchema = z.object({
+    params: intIdParams,
+    body: z.object({
+        status: z.enum(["VALIDATED", "ATTRIBUTED"]),
+    }).strict(),
+});
+
+export type PublishSpecificationDTO = z.infer<typeof publishSpecificationSchema>["body"];
+export type UpdateSpecificationStatusDTO = z.infer<typeof updateSpecificationStatusSchema>["body"];

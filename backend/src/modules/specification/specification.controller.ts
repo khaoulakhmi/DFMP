@@ -8,9 +8,14 @@ import type { SpecificationListQuery } from "./specification.validation";
 const mapPrismaError = createPrismaErrorMapper("Specification");
 
 export const SpecificationController = {
-    createSpecification: async (req: Request, res: Response, next: NextFunction) => {
+    createSpecification: async (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) => {
         try {
-            const specification = await SpecificationService.createSpecification(req.body);
+            const specification =
+                await SpecificationService.createSpecification(req.body);
             res.status(201).json(specification);
         } catch (error) {
             next(mapPrismaError(error, "create"));
@@ -32,10 +37,15 @@ export const SpecificationController = {
         }
     },
 
-    getSpecificationById: async (req: Request, res: Response, next: NextFunction) => {
+    getSpecificationById: async (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) => {
         try {
             const id = parseIntIdParam(req.params.id);
-            const specification = await SpecificationService.getSpecificationById(id);
+            const specification =
+                await SpecificationService.getSpecificationById(id);
             if (!specification) {
                 return next(notFoundError("Specification"));
             }
@@ -45,23 +55,64 @@ export const SpecificationController = {
         }
     },
 
-    updateSpecification: async (req: Request, res: Response, next: NextFunction) => {
+    updateSpecification: async (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) => {
         try {
             const id = parseIntIdParam(req.params.id);
-            const specification = await SpecificationService.updateSpecification(id, req.body);
+            const specification =
+                await SpecificationService.updateSpecification(id, req.body);
             res.status(200).json(specification);
         } catch (error) {
             next(mapPrismaError(error, "update"));
         }
     },
 
-    deleteSpecification: async (req: Request, res: Response, next: NextFunction) => {
+    deleteSpecification: async (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) => {
         try {
             const id = parseIntIdParam(req.params.id);
             await SpecificationService.deleteSpecification(id);
             res.status(204).send();
         } catch (error) {
             next(mapPrismaError(error, "delete"));
+        }
+    },
+    publishSpecification: async (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) => {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const specification =
+                await SpecificationService.publishSpecification(id, req.body);
+            res.status(200).json(specification);
+        } catch (error) {
+            next(mapPrismaError(error, "update"));
+        }
+    },
+
+    updateSpecificationStatus: async (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ) => {
+        try {
+            const id = parseIntIdParam(req.params.id);
+            const specification =
+                await SpecificationService.updateSpecificationStatus(
+                    id,
+                    req.body,
+                );
+            res.status(200).json(specification);
+        } catch (error) {
+            next(mapPrismaError(error, "update"));
         }
     },
 };

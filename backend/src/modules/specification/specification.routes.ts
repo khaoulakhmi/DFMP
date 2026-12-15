@@ -1,9 +1,19 @@
 import { Router } from "express";
 import { authenticate } from "../../middlewares/auth.middleware";
-import { canManageProcurement, canReadProcurement } from "../../middlewares/permissions";
+import {
+    canManageProcurement,
+    canReadProcurement,
+} from "../../middlewares/permissions";
 import { validate } from "../../middlewares/validate.middleware";
 import { SpecificationController } from "./specification.controller";
-import { createSpecificationSchema, getSpecificationsSchema, specificationIdSchema, updateSpecificationSchema } from "./specification.validation";
+import {
+    createSpecificationSchema,
+    getSpecificationsSchema,
+    specificationIdSchema,
+    updateSpecificationSchema,
+    updateSpecificationStatusSchema,
+    publishSpecificationSchema
+} from "./specification.validation";
 
 const SpecificationRouter = Router();
 
@@ -41,6 +51,24 @@ SpecificationRouter.get(
     canReadProcurement,
     validate(getSpecificationsSchema),
     SpecificationController.getAllSpecifications,
+);
+
+// Publish in the newspapers (a new round each time). DRAFT → PUBLISHED.
+SpecificationRouter.post(
+    "/:id/publications",
+    authenticate,
+    canManageProcurement,
+    validate(publishSpecificationSchema),
+    SpecificationController.publishSpecification,
+);
+
+// PUBLISHED → VALIDATED → ATTRIBUTED.
+SpecificationRouter.patch(
+    "/:id/status",
+    authenticate,
+    canManageProcurement,
+    validate(updateSpecificationStatusSchema),
+    SpecificationController.updateSpecificationStatus,
 );
 
 export default SpecificationRouter;
