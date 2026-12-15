@@ -23,12 +23,6 @@ const specificationBodySchema = z.object({
     sessionDate: optionalDate,
     visaDate: optionalDate,
     visaNumber: nullableText,
-    pubArabicDate: optionalDate,
-    pubArabicJournal: nullableText,
-    pubFrenchDate: optionalDate,
-    pubFrenchJournal: nullableText,
-    pubArElecJournal: nullableText,
-    pubFrElecJournal: nullableText,
     lotIds: z.array(intIdSchema).optional(),
     tendering: tenderingFieldsSchema.optional(),
 });

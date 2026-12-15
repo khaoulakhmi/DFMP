@@ -47,12 +47,6 @@ export const SpecificationService = {
                 sessionDate: toDate(data.sessionDate),
                 visaDate: toDate(data.visaDate),
                 visaNumber: data.visaNumber ?? null,
-                pubArabicDate: toDate(data.pubArabicDate),
-                pubArabicJournal: data.pubArabicJournal ?? null,
-                pubFrenchDate: toDate(data.pubFrenchDate),
-                pubFrenchJournal: data.pubFrenchJournal ?? null,
-                pubArElecJournal: data.pubArElecJournal ?? null,
-                pubFrElecJournal: data.pubFrElecJournal ?? null,
                 lots: data.lotIds?.length ? {
                     connect: data.lotIds.map(id => ({ id })),
                 } : undefined,
@@ -200,15 +194,6 @@ export const SpecificationService = {
                     visaDate: data.visaDate === undefined
                         ? undefined : toDate(data.visaDate),
                     visaNumber: data.visaNumber,
-
-                    pubArabicDate: data.pubArabicDate === undefined
-                        ? undefined : toDate(data.pubArabicDate),
-                    pubArabicJournal: data.pubArabicJournal,
-                    pubFrenchDate: data.pubFrenchDate === undefined
-                        ? undefined : toDate(data.pubFrenchDate),
-                    pubFrenchJournal: data.pubFrenchJournal,
-                    pubArElecJournal: data.pubArElecJournal,
-                    pubFrElecJournal: data.pubFrElecJournal,
 
                     lots: data.lotIds !== undefined
                         ? {

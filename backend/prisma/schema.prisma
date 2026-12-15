@@ -152,13 +152,14 @@ model Lot {
 }
 
 model Specifications {
-  id            Int         @id @default(autoincrement()) // Cahier de Charge [1, 3]
+  id            Int                 @id @default(autoincrement()) // Cahier de Charge [1, 3]
   type          String
   designationId Int
-  designation   Designation @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  minAmount     Decimal     @db.Decimal(20, 2) // Montant Min [3]
-  maxAmount     Decimal     @db.Decimal(20, 2) // Montant Max [3]
+  designation   Designation         @relation(fields: [designationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  minAmount     Decimal             @db.Decimal(20, 2) // Montant Min [3]
+  maxAmount     Decimal             @db.Decimal(20, 2) // Montant Max [3]
   year          Int // Année [3]
+  status        SpecificationStatus @default(DRAFT)
 
   // Internal Timeline
   depositDateCM DateTime? // Date du Depot C.M. [3]
@@ -166,18 +167,31 @@ model Specifications {
   visaDate      DateTime? // Date Visa [3]
   visaNumber    String? // N° Visa [3]
 
-  // Publicity Tracking [3]
-  pubArabicDate    DateTime?
-  pubArabicJournal String?
-  pubFrenchDate    DateTime?
-  pubFrenchJournal String?
-  pubArElecJournal String?
-  pubFrElecJournal String?
-
-  lots      Lot[]
-  tendering Tendering?
+  lots         Lot[]
+  publications SpecificationPublication[]
+  tendering    Tendering?
 
   @@index([designationId])
+}
+
+// One publication in the newspapers. A cahier edited after publishing is
+// published again: a new round, and the earlier ones are kept.
+model SpecificationPublication {
+  id               Int            @id @default(autoincrement())
+  specificationsId Int
+  specifications   Specifications @relation(fields: [specificationsId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  round            Int // 1 for the first publication, 2 after the first edit...
+
+  arabicJournal       String?
+  arabicDate          DateTime?
+  frenchJournal       String?
+  frenchDate          DateTime?
+  arabicOnlineJournal String?
+  frenchOnlineJournal String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([specificationsId, round])
 }
 
 model Tendering {
@@ -307,4 +321,12 @@ enum DealStatus {
 enum AVSStatus {
   FONDU
   NON_FONDU
+}
+
+// Steps of a cahier des charges.
+enum SpecificationStatus {
+  DRAFT // created, or edited after a publication: must be (re)published
+  PUBLISHED // published in the newspapers, waiting for offers
+  VALIDATED // offers evaluated, a provider was found
+  ATTRIBUTED // the provider accepted: locked, markets can be created
 }
