@@ -214,7 +214,11 @@ export const SpecificationService = {
                     minAmount: data.minAmount,
                     maxAmount: data.maxAmount,
                     year: data.year,
-
+                    // Editing a published cahier means it must be published again.
+                    status:
+                        contentChanged && specification.status === "PUBLISHED"
+                            ? "DRAFT"
+                            : undefined,
                     depositDateCM:
                         data.depositDateCM === undefined
                             ? undefined
@@ -265,16 +269,25 @@ export const SpecificationService = {
         });
     },
 
-        // Publish (or republish after an edit): a new round, the cahier becomes PUBLISHED.
+    // Publish (or republish after an edit): a new round, the cahier becomes PUBLISHED.
     publishSpecification: async (id: number, data: PublishSpecificationDTO) => {
-        return runSerializableTransaction(async tx => {
-            const specification = await tx.specifications.findUnique({ where: { id }, select: { status: true } });
+        return runSerializableTransaction(async (tx) => {
+            const specification = await tx.specifications.findUnique({
+                where: { id },
+                select: { status: true },
+            });
             if (!specification) throw notFoundError("Specification");
             if (specification.status !== "DRAFT") {
-                throw conflictError("INVALID_SPECIFICATION_TRANSITION", "Only a draft cahier des charges can be published");
+                throw conflictError(
+                    "INVALID_SPECIFICATION_TRANSITION",
+                    "Only a draft cahier des charges can be published",
+                );
             }
 
-            const round = (await tx.specificationPublication.count({ where: { specificationsId: id } })) + 1;
+            const round =
+                (await tx.specificationPublication.count({
+                    where: { specificationsId: id },
+                })) + 1;
 
             await tx.specificationPublication.create({
                 data: {
@@ -289,19 +302,33 @@ export const SpecificationService = {
                 },
             });
 
-            return tx.specifications.update({ where: { id }, data: { status: "PUBLISHED" }, include });
+            return tx.specifications.update({
+                where: { id },
+                data: { status: "PUBLISHED" },
+                include,
+            });
         });
     },
 
     // Validate (offers evaluated) or attribute (provider accepted).
-    updateSpecificationStatus: async (id: number, data: UpdateSpecificationStatusDTO) => {
-        return runSerializableTransaction(async tx => {
-            const specification = await tx.specifications.findUnique({ where: { id }, select: { status: true } });
+    updateSpecificationStatus: async (
+        id: number,
+        data: UpdateSpecificationStatusDTO,
+    ) => {
+        return runSerializableTransaction(async (tx) => {
+            const specification = await tx.specifications.findUnique({
+                where: { id },
+                select: { status: true },
+            });
             if (!specification) throw notFoundError("Specification");
 
             assertCanMoveTo(specification.status, data.status);
 
-            return tx.specifications.update({ where: { id }, data: { status: data.status }, include });
+            return tx.specifications.update({
+                where: { id },
+                data: { status: data.status },
+                include,
+            });
         });
     },
 };
