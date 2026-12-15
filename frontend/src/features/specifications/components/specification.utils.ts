@@ -1,3 +1,22 @@
+import type { SpecificationStatus } from "@/shared/types/specification.types"
+import type { BadgeVariant } from "@/shared/components/atoms/badge"
+
+export const statusLabels: Record<SpecificationStatus, string> = {
+    DRAFT: "Brouillon",
+    PUBLISHED: "Publié",
+    VALIDATED: "Validé",
+    ATTRIBUTED: "Attribué",
+}
+
+export const statusVariants: Record<SpecificationStatus, BadgeVariant> = {
+    DRAFT: "neutral",
+    PUBLISHED: "primary",
+    VALIDATED: "warning",
+    ATTRIBUTED: "success",
+}
+
+// Same rule as the backend: validated or attributed cahiers can't be edited.
+export const isLocked = (status: SpecificationStatus) => status === "VALIDATED" || status === "ATTRIBUTED"
 export const formatDate = (value?: string | null) => {
     if (!value) return "Non renseignee"
     const date = new Date(value)

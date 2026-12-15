@@ -2,26 +2,42 @@ import { specificationApi } from "@/api/specification.api"
 import BreadcrumbNavigation from "@/shared/components/molecules/breadcrumbNavigation"
 import { toaster } from "@/shared/components/molecules/toast/toaster-instance"
 import { useCanManageProcurement } from "@/shared/hooks/usePermissions"
-import type { Specification, UpdateSpecificationDTO } from "@/shared/types/specification.types"
+import type {
+    Specification,
+    UpdateSpecificationDTO,
+} from "@/shared/types/specification.types"
 import { Box, Flex, Spinner, Text } from "@chakra-ui/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { useNavigate, useParams } from "react-router-dom"
-import { toFormValues, toUpdateSpecificationPayload } from "../specificationForm/specificationForm.utils"
+import {
+    toFormValues,
+    toUpdateSpecificationPayload,
+} from "../specificationForm/specificationForm.utils"
 import type { SpecificationForm } from "../specificationForm/types"
 import SpecificationDetailHeader from "./SpecificationDetailHeader"
 import SpecificationEditForm from "./SpecificationEditForm"
 import SpecificationOverview from "./SpecificationOverview"
-
+import Modal from "@/shared/components/molecules/modal"
+import { isLocked } from "../specification.utils"
+import PublishSpecificationModal from "./PublishSpecificationModal"
 const SpecificationDetailPage = () => {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
     const canManage = useCanManageProcurement()
     const [isEditing, setIsEditing] = useState(false)
+    const [publishOpen, setPublishOpen] = useState(false)
+    const [nextStatus, setNextStatus] = useState<
+        "VALIDATED" | "ATTRIBUTED" | null
+    >(null)
 
-    const { data: specification, isLoading, isError } = useQuery<Specification>({
+    const {
+        data: specification,
+        isLoading,
+        isError,
+    } = useQuery<Specification>({
         queryKey: ["specifications", id],
         queryFn: () => specificationApi.getById(String(id)),
         enabled: Boolean(id),
@@ -42,11 +58,14 @@ const SpecificationDetailPage = () => {
         if (specification) reset(toFormValues(specification))
     }, [reset, specification])
 
-
     const updateMutation = useMutation({
-        mutationFn: (payload: UpdateSpecificationDTO) => specificationApi.update(String(id), payload),
+        mutationFn: (payload: UpdateSpecificationDTO) =>
+            specificationApi.update(String(id), payload),
         onSuccess: (updatedSpecification) => {
-            queryClient.setQueryData(["specifications", id], updatedSpecification)
+            queryClient.setQueryData(
+                ["specifications", id],
+                updatedSpecification,
+            )
             queryClient.invalidateQueries({ queryKey: ["specifications"] })
             queryClient.invalidateQueries({ queryKey: ["lots"] })
             queryClient.invalidateQueries({ queryKey: ["designations"] })
@@ -65,13 +84,43 @@ const SpecificationDetailPage = () => {
             })
         },
     })
-
+    const statusMutation = useMutation({
+        mutationFn: (status: "VALIDATED" | "ATTRIBUTED") =>
+            specificationApi.updateStatus(Number(id), status),
+        onSuccess: (updated) => {
+            queryClient.setQueryData(["specifications", id], updated)
+            queryClient.invalidateQueries({ queryKey: ["specifications"] })
+            toaster.create({
+                title:
+                    updated.status === "VALIDATED"
+                        ? "Cahier validé"
+                        : "Cahier attribué",
+                type: "success",
+            })
+            setNextStatus(null)
+        },
+        onError: () => {
+            toaster.create({
+                title: "Erreur",
+                description: "Impossible de changer le statut.",
+                type: "error",
+            })
+        },
+    })
     if (isLoading) {
-        return <Flex h="64" align="center" justify="center"><Spinner color="primary.500" /></Flex>
+        return (
+            <Flex h="64" align="center" justify="center">
+                <Spinner color="primary.500" />
+            </Flex>
+        )
     }
 
     if (isError || !specification) {
-        return <Box p={6} bg="error.50" borderRadius="xl"><Text color="error.600">Cahier de charge introuvable.</Text></Box>
+        return (
+            <Box p={6} bg="error.50" borderRadius="xl">
+                <Text color="error.600">Cahier de charge introuvable.</Text>
+            </Box>
+        )
     }
 
     const handleCancelEdit = () => {
@@ -82,6 +131,10 @@ const SpecificationDetailPage = () => {
     }
 
     const onSubmit = (data: SpecificationForm) => {
+        if (
+            specification.status === "PUBLISHED"
+            && !window.confirm("Ce cahier est publié. Après modification, il devra être republié. Continuer ?")
+        ) return
         updateMutation.mutate(toUpdateSpecificationPayload(data))
     }
 
@@ -92,7 +145,10 @@ const SpecificationDetailPage = () => {
                 items={[
                     { label: "Dashboard", href: "/" },
                     { label: "Specifications", href: "/specifications" },
-                    { label: `${specification.type} ${specification.year}`, isCurrentPage: true },
+                    {
+                        label: `${specification.type} ${specification.year}`,
+                        isCurrentPage: true,
+                    },
                 ]}
             />
 
@@ -100,7 +156,11 @@ const SpecificationDetailPage = () => {
                 isEditing={isEditing}
                 specification={specification}
                 onBack={() => navigate("/specifications")}
-                {...(canManage && { onEdit: () => setIsEditing(true) })}
+                 {...(canManage && !isLocked(specification.status) && { onEdit: () => setIsEditing(true) })}
+                {...(canManage && specification.status === "DRAFT" && { onPublish: () => setPublishOpen(true) })}
+                {...(canManage && specification.status === "PUBLISHED" && { onValidate: () => setNextStatus("VALIDATED") })}
+                {...(canManage && specification.status === "VALIDATED" && { onAttribute: () => setNextStatus("ATTRIBUTED") })}
+
             />
 
             {isEditing ? (
@@ -118,7 +178,27 @@ const SpecificationDetailPage = () => {
             ) : (
                 <SpecificationOverview specification={specification} />
             )}
+                        {publishOpen && (
+                <PublishSpecificationModal specification={specification} onClose={() => setPublishOpen(false)} />
+            )}
+
+            <Modal
+                open={nextStatus !== null}
+                onClose={() => { if (!statusMutation.isPending) setNextStatus(null) }}
+                title={nextStatus === "VALIDATED" ? "Valider le cahier" : "Attribuer le cahier"}
+                description="Après cette étape, le cahier ne pourra plus être modifié."
+                confirmLabel={nextStatus === "VALIDATED" ? "Valider" : "Attribuer"}
+                isConfirmLoading={statusMutation.isPending}
+                onConfirm={() => { if (nextStatus) statusMutation.mutate(nextStatus) }}
+            >
+                <Text fontSize="sm" color="neutral.700">
+                    {nextStatus === "VALIDATED"
+                        ? "Les offres ont été évaluées et un fournisseur a été retenu ?"
+                        : "Le fournisseur a accepté le cahier ? Des marchés pourront ensuite être créés."}
+                </Text>
+            </Modal>
         </Box>
+
     )
 }
 

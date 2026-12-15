@@ -1,4 +1,4 @@
-import type { CreateSpecificationDTO, Specification, UpdateSpecificationDTO } from "@/shared/types/specification.types"
+import type { CreateSpecificationDTO, PublishSpecificationDTO, Specification, UpdateSpecificationDTO } from "@/shared/types/specification.types"
 import type { ListParams, PaginatedResponse } from "@/shared/types/pagination.types"
 import api from "./axios"
 import { toQueryParams } from "./queryParams"
@@ -37,5 +37,14 @@ export const specificationApi = {
 
     delete: async (id: string | number): Promise<void> => {
         await api.delete(`/specifications/${id}`)
+    },
+        publish: async (id: number, payload: PublishSpecificationDTO): Promise<Specification> => {
+        const { data } = await api.post<Specification>(`/specifications/${id}/publications`, payload)
+        return data
+    },
+
+    updateStatus: async (id: number, status: "VALIDATED" | "ATTRIBUTED"): Promise<Specification> => {
+        const { data } = await api.patch<Specification>(`/specifications/${id}/status`, { status })
+        return data
     },
 }

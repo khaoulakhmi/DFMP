@@ -23,12 +23,6 @@ export type SpecificationSummary = {
     sessionDate?: string | null
     visaDate?: string | null
     visaNumber?: string | null
-    pubArabicDate?: string | null
-    pubArabicJournal?: string | null
-    pubFrenchDate?: string | null
-    pubFrenchJournal?: string | null
-    pubArElecJournal?: string | null
-    pubFrElecJournal?: string | null
     tendering?: {
         openingDate: string | null
         techEvalDate: string | null
