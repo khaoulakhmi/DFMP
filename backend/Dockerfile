@@ -38,6 +38,8 @@ COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/dist ./dist
 
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
+
 # Run without root privileges
 USER node
 

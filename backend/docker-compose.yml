@@ -36,8 +36,12 @@ services:
       SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME}
       SEED_ADMIN_NAME: ${SEED_ADMIN_NAME}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+      UPLOAD_DIR: /app/uploads0
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       - db
 
 volumes:
   postgres_data:
+  uploads_data:
