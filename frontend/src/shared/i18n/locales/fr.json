@@ -496,5 +496,7 @@
     "markets.errors.MARKET_CHANGED": "Le marché a été modifié entre-temps (par exemple déjà renouvelé). Vérifiez la date de fin et réessayez.",
     "markets.errors.REPLACEMENT_SAME_PROVIDER": "Choisissez un autre fournisseur. Pour garder le même, renouvelez le marché.",
     "markets.errors.INVALID_CONTRACT_PERIOD": "La date de fin doit être postérieure à la date de début.",
-    "markets.errors.INVALID_RENEWAL_END_DATE": "La nouvelle date de fin doit être postérieure à la date de fin actuelle."
+    "markets.errors.INVALID_RENEWAL_END_DATE": "La nouvelle date de fin doit être postérieure à la date de fin actuelle.",
+    "markets.form.lotNotReady": "Le cahier des charges de ce lot n'est pas encore attribué. Un marché ne peut être créé qu'après l'attribution.",
+    "markets.errors.MARKET_SPECIFICATION_NOT_ATTRIBUTED": "Le cahier des charges de ce lot n'est pas encore attribué."
 }

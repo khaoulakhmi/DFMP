@@ -270,5 +270,7 @@
     "markets.errors.MARKET_CHANGED": "The deal changed meanwhile (e.g. already renewed). Check the end date and try again.",
     "markets.errors.REPLACEMENT_SAME_PROVIDER": "Choose another supplier. To keep the same one, renew the deal.",
     "markets.errors.INVALID_CONTRACT_PERIOD": "The end date must be after the start date.",
-    "markets.errors.INVALID_RENEWAL_END_DATE": "The new end date must be after the current end date."
+    "markets.errors.INVALID_RENEWAL_END_DATE": "The new end date must be after the current end date.",
+    "markets.form.lotNotReady": "This lot's Cahier de Charge is not attributed yet. A market can only be created after attribution.",
+    "markets.errors.MARKET_SPECIFICATION_NOT_ATTRIBUTED": "This lot's Cahier de Charge is not attributed yet."
 }
