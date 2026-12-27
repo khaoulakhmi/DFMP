@@ -1,5 +1,5 @@
 import { useContext } from "react"
-import { I18nContext } from "./i18nContext"
+import { I18nContext } from "./context"
 
 export const useI18n = () => {
     const context = useContext(I18nContext)

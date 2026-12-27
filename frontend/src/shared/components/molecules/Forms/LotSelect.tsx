@@ -20,7 +20,7 @@ const LotSelect = ({ designationId, onlyWithSpecification = false, ...props }: L
             "lots",
             "by-designation",
             designationId ?? "all",
-            ...(onlyWithSpecification ? ["read-for-market"] : []),
+            ...(onlyWithSpecification ? ["ready-for-market"] : []),
         ]}
         fetchPage={({ page, pageSize, search }) =>
             lotApi.list({

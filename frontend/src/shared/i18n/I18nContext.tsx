@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { defaultLanguage, translations, type Language, type TranslationKey } from "./translations"
-import { I18nContext, type I18nContextValue } from "./i18nContext"
+import { I18nContext, type I18nContextValue } from "./context"
 
 
 
