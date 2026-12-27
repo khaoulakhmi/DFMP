@@ -20,7 +20,7 @@ const LotSelect = ({ designationId, onlyWithSpecification = false, ...props }: L
             "lots",
             "by-designation",
             designationId ?? "all",
-            ...(onlyWithSpecification ? ["with-specification"] : []),
+            ...(onlyWithSpecification ? ["ready-for-market"] : []),
         ]}
         fetchPage={({ page, pageSize, search }) =>
             lotApi.list({
@@ -30,7 +30,7 @@ const LotSelect = ({ designationId, onlyWithSpecification = false, ...props }: L
                 sortBy: "name",
                 sortOrder: "asc",
                 ...(designationId ? { designationId } : {}),
-                ...(onlyWithSpecification ? { hasSpecification: true } : {}),
+                ...(onlyWithSpecification ? { readyForMarket: true } : {}),
             })}
         fetchById={id => lotApi.getById(id)}
         byIdQueryKey={id => ["lots", String(id)]}

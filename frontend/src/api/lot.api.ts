@@ -11,6 +11,7 @@ export type LotListParams = ListParams<LotSortField> & {
     designationId?: number | undefined
     specificationsId?: number | undefined
     hasSpecification?: boolean | undefined
+    readyForMarket?: boolean | undefined
 }
 
 export const lotApi = {

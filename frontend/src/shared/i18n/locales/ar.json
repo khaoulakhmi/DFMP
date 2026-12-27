@@ -496,5 +496,7 @@
     "markets.errors.MARKET_CHANGED": "تغيرت الصفقة في الأثناء (مثلاً جُددت). تحقق من تاريخ النهاية وأعد المحاولة.",
     "markets.errors.REPLACEMENT_SAME_PROVIDER": "اختر مورداً آخر. للإبقاء على نفس المورد جدد الصفقة.",
     "markets.errors.INVALID_CONTRACT_PERIOD": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
-    "markets.errors.INVALID_RENEWAL_END_DATE": "يجب أن يكون تاريخ النهاية الجديد بعد تاريخ النهاية الحالي."
+    "markets.errors.INVALID_RENEWAL_END_DATE": "يجب أن يكون تاريخ النهاية الجديد بعد تاريخ النهاية الحالي.",
+    "markets.form.lotNotReady": "لم يتم منح دفتر الشروط الخاص بهذه الحصة بعد. لا يمكن إنشاء صفقة إلا بعد المنح.",
+    "markets.errors.MARKET_SPECIFICATION_NOT_ATTRIBUTED": "لم يتم منح دفتر الشروط الخاص بهذه الحصة بعد."
 }

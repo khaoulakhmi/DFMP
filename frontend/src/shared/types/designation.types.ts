@@ -1,5 +1,6 @@
 import type { Lot } from "./lot.types"
 import type { Product } from "./product.types"
+import type { SpecificationStatus } from "./specification.types"
 
 export type Designation = {
     id: number
@@ -35,6 +36,7 @@ export type SpecificationSummary = {
         programmingDate: string | null
         avsStatus: string | null
     } | null
+    status?: SpecificationStatus
 }
 
 export type CreateDesignationDTO = {

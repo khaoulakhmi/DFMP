@@ -123,7 +123,7 @@ before(async () => {
     const designation = await prisma.designation.create({ data: { name: prefix } });
     ids.designationId = designation.id;
     const specification = await prisma.specifications.create({
-        data: { type: "AO", designationId: designation.id, minAmount: 1000, maxAmount: 5000, year: 2026 },
+        data: { type: "AO", designationId: designation.id, minAmount: 1000, maxAmount: 5000, year: 2026, status: "ATTRIBUTED"  },
     });
     ids.specificationId = specification.id;
     const lot = await prisma.lot.create({

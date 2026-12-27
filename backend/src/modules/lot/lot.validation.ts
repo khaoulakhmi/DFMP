@@ -38,7 +38,8 @@ export const lotListQuerySchema = z.object({
     designationId: positiveIntegerQuery.optional(),
     specificationsId: positiveIntegerQuery.optional(),
     hasSpecification: booleanQuery.optional(),
-
+    readyForMarket: booleanQuery.optional(),
+    
     sortBy: z
         .enum(["name", "createdAt"])
         .default("createdAt"),

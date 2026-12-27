@@ -1,9 +1,6 @@
-import { CreateLotDTO, UpdateLotDTO } from './lot.types';
-import prisma from '../../config/prisma';
-import {
-    invalidReferenceError,
-    notFoundError,
-} from "../../utils/AppError";
+import { CreateLotDTO, UpdateLotDTO } from "./lot.types";
+import prisma from "../../config/prisma";
+import { invalidReferenceError, notFoundError } from "../../utils/AppError";
 import { runSerializableTransaction } from "../../utils/transaction";
 import { assertLotsHaveNoMarkets } from "../market/market.rules";
 import type { Prisma } from "../../generated/prisma/client";
@@ -17,12 +14,12 @@ export const LotService = {
                 name: lotData.name,
                 designationId: lotData.designationId,
                 specificationsId: lotData.specificationsId ?? null,
-            }
+            },
         });
     },
 
     updateLot: async (lotId: number, lotData: UpdateLotDTO) => {
-        return runSerializableTransaction(async tx => {
+        return runSerializableTransaction(async (tx) => {
             // First check the record being updated.
             const lot = await tx.lot.findUnique({
                 where: { id: lotId },
@@ -35,7 +32,10 @@ export const LotService = {
 
             // Removing the Cahier de Charge would leave this Lot's Markets without one.
             // Re-sending null for a Lot that has none is a no-op and stays allowed.
-            if (lotData.specificationsId === null && lot.specificationsId !== null) {
+            if (
+                lotData.specificationsId === null &&
+                lot.specificationsId !== null
+            ) {
                 await assertLotsHaveNoMarkets(tx, [lotId]);
             }
 
@@ -65,8 +65,6 @@ export const LotService = {
                     throw invalidReferenceError();
                 }
             }
-
-            
 
             return tx.lot.update({
                 where: { id: lotId },
@@ -109,6 +107,7 @@ export const LotService = {
             designationId,
             specificationsId,
             hasSpecification,
+            readyForMarket,
             sortBy,
             sortOrder,
         } = query;
@@ -132,6 +131,9 @@ export const LotService = {
 
         if (hasSpecification !== undefined) {
             where.specificationsId = hasSpecification ? { not: null } : null;
+        }
+        if (readyForMarket) {
+            where.specifications = { is: { status: "ATTRIBUTED" } };
         }
 
         const orderBy: Prisma.LotOrderByWithRelationInput[] = [
@@ -165,4 +167,4 @@ export const LotService = {
 
         return paginate(data, total, page, pageSize);
     },
-}
+};

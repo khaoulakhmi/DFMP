@@ -1,15 +1,9 @@
-import { createContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { defaultLanguage, translations, type Language, type TranslationKey } from "./translations"
+import { I18nContext, type I18nContextValue } from "./context"
 
-type TranslateParams = Record<string, string | number>
 
-type I18nContextValue = {
-    language: Language
-    setLanguage: (language: Language) => void
-    t: (key: TranslationKey, params?: TranslateParams) => string
-}
 
-export const I18nContext = createContext<I18nContextValue | null>(null)
 
 const storageKey = "language"
 
