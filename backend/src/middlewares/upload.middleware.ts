@@ -5,7 +5,6 @@ import type { RequestHandler } from 'express'
 import multer from 'multer'
 import { env } from '../config/env'
 import { AppError } from '../utils/AppError'
-import { file } from 'zod/v4/mini'
 
 // Absolute path of the folder (the Docker volume in production).
 export const uploadRoot = path.resolve(env.uploadDir)
@@ -35,7 +34,6 @@ const upload = multer({
     limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 5 },
     fileFilter: (_req, file, cb) => {
         file.originalname = Buffer.from(file.originalname, 'latin1').toString('utf8')
-        
         if (isAllowedMime(file.mimetype)) {
             cb(null, true)
             return
