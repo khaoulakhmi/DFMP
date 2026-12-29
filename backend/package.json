@@ -13,7 +13,8 @@
     "test:market-rules": "tsx --test tests/market-rules.test.ts",
     "test:market-specification": "tsx --test tests/market-specification.test.ts",
     "test:market-lifecycle": "tsx --test tests/market-lifecycle.test.ts",
-    "test:market-renewal": "tsx --test tests/market-renewal.test.ts"
+    "test:market-renewal": "tsx --test tests/market-renewal.test.ts",
+    "test:documents": "tsx --test tests/documents.test.ts"
   },
   "keywords": [],
   "author": "",
