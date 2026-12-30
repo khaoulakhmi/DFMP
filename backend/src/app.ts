@@ -17,6 +17,8 @@ import { errorHandler } from './middlewares/error.middleware'
 import { AppError } from './utils/AppError'
 import tenderingRouter from "./modules/tendering/tendering.routes";
 import marketRouter from "./modules/market/market.routes";
+import documentRouter from "./modules/document/document.routes";
+
 const app = express();
 
 app.use(requestLogging)
@@ -50,6 +52,7 @@ app.use("/api/specifications", SpecificationRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/tendering", tenderingRouter);
 app.use("/api/markets", marketRouter);
+app.use("/api/documents", documentRouter);
 app.get("/", (req: Request, res: Response) => {
   res.send("hello khaoula, API is running...");
 });

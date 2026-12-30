@@ -24,6 +24,7 @@ model User {
   updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
   authSessions  AuthSession[]
+  documents     Document[]
 }
 
 model Provider {
@@ -169,6 +170,7 @@ model Specifications {
 
   lots         Lot[]
   publications SpecificationPublication[]
+  documents    Document[]
   tendering    Tendering?
 
   @@index([designationId])
@@ -246,6 +248,7 @@ model Market {
   renewals  MarketRenewal[]
   invoices  Invoice[]
   items     MarketItem[]
+  documents Document[]
   status    DealStatus      @default(PENDING)
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
@@ -299,6 +302,25 @@ model Invoice {
   @@index([marketId])
 }
 
+model Document {
+  id               Int             @id @default(autoincrement())
+  kind             DocumentKind
+  originalName     String // name on the user's PC, e.g. "CDC viande 2027.pdf"
+  storedName       String          @unique // random name on disk, e.g. "3f9c...e1.pdf"
+  mimeType         String
+  size             Int // bytes
+  specificationsId Int?
+  specifications   Specifications? @relation(fields: [specificationsId], references: [id], onDelete: Restrict)
+  marketId         Int?
+  market           Market?         @relation(fields: [marketId], references: [id], onDelete: Restrict)
+  uploadedById     String
+  uploadedBy       User            @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  createdAt        DateTime        @default(now())
+
+  @@index([specificationsId])
+  @@index([marketId])
+}
+
 enum Role {
   ADMIN
   SALES
@@ -329,4 +351,11 @@ enum SpecificationStatus {
   PUBLISHED // published in the newspapers, waiting for offers
   VALIDATED // offers evaluated, a provider was found
   ATTRIBUTED // the provider accepted: locked, markets can be created
+}
+
+enum DocumentKind {
+  SPECIFICATION // original cahier des charges or a new version
+  CONTRACT // signed market contract
+  RENEWAL // avenant / renewal document
+  OTHER
 }

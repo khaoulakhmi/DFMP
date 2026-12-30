@@ -21,4 +21,5 @@ export const env = {
     refreshTokenExpiresIn:  process.env.REFRESH_TOKEN_EXPIRES_IN!,
     frontendUrl:             process.env.FRONTEND_URL!,
     nodeEnv:                 process.env.NODE_ENV ?? 'development',
+    uploadDir:               process.env.UPLOAD_DIR ?? 'uploads',
 }
