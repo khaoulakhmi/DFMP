@@ -22,6 +22,8 @@ import SpecificationOverview from "./SpecificationOverview"
 import Modal from "@/shared/components/molecules/modal"
 import { isLocked } from "../specification.utils"
 import PublishSpecificationModal from "./PublishSpecificationModal"
+import DocumentsCard from "@/shared/components/organisms/DocumentsCard"
+
 const SpecificationDetailPage = () => {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
@@ -132,9 +134,12 @@ const SpecificationDetailPage = () => {
 
     const onSubmit = (data: SpecificationForm) => {
         if (
-            specification.status === "PUBLISHED"
-            && !window.confirm("Ce cahier est publié. Après modification, il devra être republié. Continuer ?")
-        ) return
+            specification.status === "PUBLISHED" &&
+            !window.confirm(
+                "Ce cahier est publié. Après modification, il devra être republié. Continuer ?",
+            )
+        )
+            return
         updateMutation.mutate(toUpdateSpecificationPayload(data))
     }
 
@@ -156,11 +161,22 @@ const SpecificationDetailPage = () => {
                 isEditing={isEditing}
                 specification={specification}
                 onBack={() => navigate("/specifications")}
-                 {...(canManage && !isLocked(specification.status) && { onEdit: () => setIsEditing(true) })}
-                {...(canManage && specification.status === "DRAFT" && { onPublish: () => setPublishOpen(true) })}
-                {...(canManage && specification.status === "PUBLISHED" && { onValidate: () => setNextStatus("VALIDATED") })}
-                {...(canManage && specification.status === "VALIDATED" && { onAttribute: () => setNextStatus("ATTRIBUTED") })}
-
+                {...(canManage &&
+                    !isLocked(specification.status) && {
+                        onEdit: () => setIsEditing(true),
+                    })}
+                {...(canManage &&
+                    specification.status === "DRAFT" && {
+                        onPublish: () => setPublishOpen(true),
+                    })}
+                {...(canManage &&
+                    specification.status === "PUBLISHED" && {
+                        onValidate: () => setNextStatus("VALIDATED"),
+                    })}
+                {...(canManage &&
+                    specification.status === "VALIDATED" && {
+                        onAttribute: () => setNextStatus("ATTRIBUTED"),
+                    })}
             />
 
             {isEditing ? (
@@ -178,18 +194,36 @@ const SpecificationDetailPage = () => {
             ) : (
                 <SpecificationOverview specification={specification} />
             )}
-                        {publishOpen && (
-                <PublishSpecificationModal specification={specification} onClose={() => setPublishOpen(false)} />
+            <DocumentsCard
+                target={{ specificationsId: specification.id }}
+                kinds={["SPECIFICATION", "OTHER"]}
+                canManage={canManage}
+            />
+            {publishOpen && (
+                <PublishSpecificationModal
+                    specification={specification}
+                    onClose={() => setPublishOpen(false)}
+                />
             )}
 
             <Modal
                 open={nextStatus !== null}
-                onClose={() => { if (!statusMutation.isPending) setNextStatus(null) }}
-                title={nextStatus === "VALIDATED" ? "Valider le cahier" : "Attribuer le cahier"}
+                onClose={() => {
+                    if (!statusMutation.isPending) setNextStatus(null)
+                }}
+                title={
+                    nextStatus === "VALIDATED"
+                        ? "Valider le cahier"
+                        : "Attribuer le cahier"
+                }
                 description="Après cette étape, le cahier ne pourra plus être modifié."
-                confirmLabel={nextStatus === "VALIDATED" ? "Valider" : "Attribuer"}
+                confirmLabel={
+                    nextStatus === "VALIDATED" ? "Valider" : "Attribuer"
+                }
                 isConfirmLoading={statusMutation.isPending}
-                onConfirm={() => { if (nextStatus) statusMutation.mutate(nextStatus) }}
+                onConfirm={() => {
+                    if (nextStatus) statusMutation.mutate(nextStatus)
+                }}
             >
                 <Text fontSize="sm" color="neutral.700">
                     {nextStatus === "VALIDATED"
@@ -198,7 +232,6 @@ const SpecificationDetailPage = () => {
                 </Text>
             </Modal>
         </Box>
-
     )
 }
 
