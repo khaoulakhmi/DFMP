@@ -24,6 +24,7 @@ export const updateUserSchema = z.object(
         body : z.object({
             name: z.string().trim().min(1).optional(),
             username: z.string().trim().min(1).optional(),
+            password: z.string().min(6, "Password must be at least 6 characters long").optional(),
             role: roleEnum.optional(),
             status: z.boolean().optional()
         }).strict().refine(

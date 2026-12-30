@@ -84,6 +84,9 @@ const EditUserPage = () => {
     if (data.status !== undefined) {
         payload.status = data.status
     }
+    if (data.password && data.password.trim() !== "") {
+        payload.password = data.password
+    }
 
     updateMutation.mutate(payload)
 } 

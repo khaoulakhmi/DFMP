@@ -18,7 +18,9 @@ export const UserController = {
         next: NextFunction,
     ) {
         try {
-            const result = await UserService.getAllUsers(res.locals.validatedQuery);
+            const result = await UserService.getAllUsers(
+                res.locals.validatedQuery,
+            );
             res.json(result);
         } catch (error) {
             next(error);
@@ -35,11 +37,14 @@ export const UserController = {
                 req.user.role !== "ADMIN" &&
                 (!user || user.id !== req.user.id)
             ) {
-                return next(new AppError({
-                    statusCode: 403,
-                    code: "FORBIDDEN",
-                    message: "You do not have permission to access this resource.",
-                }));
+                return next(
+                    new AppError({
+                        statusCode: 403,
+                        code: "FORBIDDEN",
+                        message:
+                            "You do not have permission to access this resource.",
+                    }),
+                );
             }
             if (!user) {
                 return next(notFoundError("User"));
@@ -75,8 +80,14 @@ export const UserController = {
     async updateUser(req: Request, res: Response, next: NextFunction) {
         try {
             const id = parseCuidParam(req.params.id);
-            const { name, username, role, status } = req.body;
-            const updateData: UpdateUserDTO = { name, username, role, status };
+            const { name, username, role, status, password } = req.body;
+            const updateData: UpdateUserDTO = {
+                name,
+                username,
+                role,
+                status,
+                password,
+            };
             const updatedUser = await UserService.updateUser(id, updateData);
             res.json(updatedUser);
         } catch (error) {

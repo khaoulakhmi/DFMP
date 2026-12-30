@@ -26,6 +26,7 @@ export interface CreateUserDTO {
 export interface UpdateUserDTO {
     name?: string;
     username?: string;
+    password?: string;
     status?: boolean;
     role?: Role;
 }
